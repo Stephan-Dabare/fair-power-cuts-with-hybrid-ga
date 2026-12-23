@@ -32,8 +32,13 @@ Last updated: 2026-12-23
 | 4.4.2 | Wrong and repeated values | Done | Removed 108 wrong rows and 164 extra copies of repeated hours. |
 | 4.4.3 | Fill short gaps and save | Done | Filled 248 missing hours, marked them, and saved the clean data. |
 | 4.4.4 | Test the cleaning rules | Done | Wrote 7 tests with pytest, covering every cleaning rule. |
-| 5 | ML demand forecast | Next | |
-| 6 | 60 areas | To do | |
+| **5** | **ML demand forecast** | **Done** | |
+| 5.1 | What to predict and how to test | Done | Chose hourly demand from 17:00 to 22:00 for the next 5 evenings, and split the data by time. |
+| 5.2 | Simple baselines | Done | Measured three simple methods that the model has to beat. |
+| 5.3 | Model inputs | Done | Tested groups of inputs and kept the ones that helped: recent demand, calendar, Eid and Ramadan. |
+| 5.4 | Train the model | Done | Compared three types of model and chose gradient boosting. |
+| 5.5 | Final test | Done | Tested once on a year the model had not learned from: 5.9% error against 8.0% for the best simple method. Saved the errors for the simulation. |
+| 6 | 60 areas | Next | |
 | 7 | Stochastic scenarios | To do | |
 | 8 | Chromosome and constraints | To do | |
 | 9 | Fitness function | To do | |
