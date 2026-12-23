@@ -6,10 +6,20 @@ Last updated: 2026-12-23
 
 | Step | Task | Status | What I did |
 |---|---|---|---|
-| 1 | Project folder | Done | Chose the project name and the folder on the computer. |
-| 2 | Git and GitHub | Done | Created the GitHub repository, cloned it, added a Python `.gitignore` and pushed the first commits to `main`. |
-| 3 | uv | Done | Set up `pyproject.toml` and `.python-version` with Python 3.13. No libraries added yet. |
-| 4 | Explore and clean the data | In progress | Added the raw Bangladesh power data with a source note, and installed pandas and openpyxl to read it. |
+| **1** | **Project folder** | **Done** | |
+| 1.1 | Name and location | Done | Chose the project name and the folder on the computer. |
+| **2** | **Git and GitHub** | **Done** | |
+| 2.1 | Repository | Done | Created the GitHub repository and cloned it. |
+| 2.2 | Git ignore file | Done | Added a Python `.gitignore` to keep caches, environments and secrets out of Git. |
+| 2.3 | First push | Done | Pushed the first commits to `main`. |
+| 2.4 | Project docs | Done | Added `docs/plan.md` and `docs/progress.md`. |
+| **3** | **uv** | **Done** | |
+| 3.1 | Python setup | Done | Set up `pyproject.toml` and `.python-version` with Python 3.13. |
+| **4** | **Explore and clean the data** | **In progress** | |
+| 4.1 | Add the raw data | Done | Added the raw Bangladesh power data with a source note, and installed pandas and openpyxl to read it. |
+| 4.2 | Look inside the raw data | Next | |
+| 4.3 | Agree the cleaning rules | To do | |
+| 4.4 | Write the cleaning code | To do | |
 | 5 | ML demand forecast | To do | |
 | 6 | 60 areas | To do | |
 | 7 | Stochastic scenarios | To do | |
