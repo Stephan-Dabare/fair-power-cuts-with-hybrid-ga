@@ -9,7 +9,7 @@ Last updated: 2026-12-23
 | 1 | Project folder | Done | Chose the project name and the folder on the computer. |
 | 2 | Git and GitHub | Done | Created the GitHub repository, cloned it, added a Python `.gitignore` and pushed the first commits to `main`. |
 | 3 | uv | Done | Set up `pyproject.toml` and `.python-version` with Python 3.13. No libraries added yet. |
-| 4 | Explore and clean the data | Next | |
+| 4 | Explore and clean the data | In progress | Added the raw Bangladesh power data with a source note, and installed pandas and openpyxl to read it. |
 | 5 | ML demand forecast | To do | |
 | 6 | 60 areas | To do | |
 | 7 | Stochastic scenarios | To do | |
