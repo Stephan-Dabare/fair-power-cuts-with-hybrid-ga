@@ -111,17 +111,22 @@ def model_forecast(model, demand, ahead):
     return (share * inputs["usual"]).unstack("hour")
 
 
-if __name__ == "__main__":
-    demand, measured = load_evenings()
-    model = train_model(demand, measured, LEARN)
+def compare_forecasts(model, demand, measured, period):
+    """Score our model and the simple methods on the same evenings."""
     scores = {}
     for ahead in EVENINGS_AHEAD:
         forecasts = simple_forecasts(demand, ahead)
         forecasts["Our model"] = model_forecast(model, demand, ahead)
         scores[f"Evening {ahead}"] = {
-            name: percentage_error(forecast, measured, CHOOSE)
+            name: percentage_error(forecast, measured, period)
             for name, forecast in forecasts.items()
         }
     table = pd.DataFrame(scores)
     table["Average"] = table.mean(axis=1)
-    print(table.round(1).to_string())
+    return table
+
+
+if __name__ == "__main__":
+    demand, measured = load_evenings()
+    model = train_model(demand, measured, LEARN)
+    print(compare_forecasts(model, demand, measured, CHOOSE).round(1).to_string())
