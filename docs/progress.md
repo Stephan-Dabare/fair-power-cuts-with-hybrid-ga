@@ -17,8 +17,13 @@ Last updated: 2026-12-23
 | 3.1 | Python setup | Done | Set up `pyproject.toml` and `.python-version` with Python 3.13. |
 | **4** | **Explore and clean the data** | **In progress** | |
 | 4.1 | Add the raw data | Done | Added the raw Bangladesh power data with a source note, and installed pandas and openpyxl to read it. |
-| 4.2 | Look inside the raw data | Next | |
-| 4.3 | Agree the cleaning rules | To do | |
+| 4.2 | Look inside the raw data | Done | Checked the raw data in five small steps and wrote up the results in `docs/data_findings.md`. |
+| 4.2.1 | Overview | Done | Checked the columns, size and period: 92,650 rows from April 2015 to June 2025. |
+| 4.2.2 | Missing hours and duplicates | Done | Found 1,055 missing hours (1.2%) and 381 repeated timestamps. |
+| 4.2.3 | Impossible values | Done | Found about 64 impossible demand readings. Most look like typing mistakes. |
+| 4.2.4 | Balance check | Done | Checked that demand equals generation plus load shedding. Found that load shedding is barely recorded before 19 July 2022. |
+| 4.2.5 | Evening shortages | Done | Measured how often shortages happen between 17:00 and 22:00, and how large they are. |
+| 4.3 | Agree the cleaning rules | Next | |
 | 4.4 | Write the cleaning code | To do | |
 | 5 | ML demand forecast | To do | |
 | 6 | 60 areas | To do | |
