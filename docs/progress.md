@@ -23,8 +23,11 @@ Last updated: 2026-12-23
 | 4.2.3 | Impossible values | Done | Found about 64 impossible demand readings. Most look like typing mistakes. |
 | 4.2.4 | Balance check | Done | Checked that demand equals generation plus load shedding. Found that load shedding is barely recorded before 19 July 2022. |
 | 4.2.5 | Evening shortages | Done | Measured how often shortages happen between 17:00 and 22:00, and how large they are. |
-| 4.3 | Agree the cleaning rules | Next | |
-| 4.4 | Write the cleaning code | To do | |
+| 4.3 | Agree the cleaning rules | Done | Agreed the rules in three parts and wrote them in `docs/cleaning_rules.md`. |
+| 4.3.1 | Which data to use | Done | Chose the years for demand and for shortages, and kept the 17:00 to 22:00 planning window. |
+| 4.3.2 | Wrong and repeated values | Done | Set three checks for wrong values and a rule for repeated hours. |
+| 4.3.3 | Missing hours | Done | Compared two ways of filling gaps and chose a straight line for gaps of up to 3 hours. |
+| 4.4 | Write the cleaning code | Next | |
 | 5 | ML demand forecast | To do | |
 | 6 | 60 areas | To do | |
 | 7 | Stochastic scenarios | To do | |
