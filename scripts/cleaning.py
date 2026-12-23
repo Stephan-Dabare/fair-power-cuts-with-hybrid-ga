@@ -5,6 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 RAW_FILE = Path("data/raw/PGCB_date_power_demand.xlsx")
+CLEAN_FILE = Path("data/processed/hourly_clean.csv")
 COLUMNS = ["datetime", "demand_mw", "generation_mw", "load_shedding"]
 
 DEMAND_START = pd.Timestamp("2018-01-01")
@@ -14,6 +15,7 @@ MIN_POWER, MAX_POWER = 2_500, 18_000  # MW, for demand and generation
 MAX_SHEDDING = 5_000  # MW
 MAX_IMBALANCE = 0.05  # demand against generation plus load shedding
 MAX_JUMP = 0.25  # demand against the hours before and after
+MAX_GAP = 3  # hours
 HOUR = pd.Timedelta(hours=1)
 
 
@@ -64,3 +66,33 @@ def remove_jumps(rows):
     expected = (demand.shift(1) + demand.shift(-1)) / 2
     jump = (demand - expected).abs() > MAX_JUMP * expected
     return rows[~rows["datetime"].map(jump)].reset_index(drop=True)
+
+
+def fill_short_gaps(rows):
+    """Put every hour back, fill gaps of up to 3 hours, and mark the filled hours."""
+    hourly = rows.set_index("datetime").asfreq("h")
+    missing = hourly["demand_mw"].isna()
+    gap = (~missing).cumsum()
+    gap_length = missing.groupby(gap).transform("sum")
+    short = missing & (gap_length <= MAX_GAP)
+
+    hourly = hourly.mask(short, hourly.interpolate())
+    hourly["filled"] = short
+    return hourly
+
+
+def clean(raw):
+    """Apply every rule in the agreed order."""
+    rows = select_rows(raw)
+    rows = remove_wrong_values(rows)
+    rows = settle_repeated_hours(rows)
+    rows = remove_jumps(rows)
+    return fill_short_gaps(rows)
+
+
+if __name__ == "__main__":
+    hourly = clean(load_raw())
+    CLEAN_FILE.parent.mkdir(parents=True, exist_ok=True)
+    hourly.round(1).to_csv(CLEAN_FILE)
+    empty = hourly["demand_mw"].isna().sum()
+    print(f"{len(hourly):,} hours: {hourly['filled'].sum()} filled, {empty} left empty")
