@@ -28,7 +28,7 @@ Fair power-cut scheduling under uncertainty, using machine learning demand forec
 ### Phase 3: The simulated problem
 
 6. 60 areas: sizes and which ones are essential
-7. Stochastic scenarios
+7. Stochastic scenarios: uncertain demand and supply
 8. Chromosome and constraints
 9. Fitness function
 
