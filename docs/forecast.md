@@ -1,6 +1,6 @@
 # Demand forecast
 
-The decisions and results from step 5. The code is in `scripts/forecast.py` and `scripts/evaluate_forecast.py`.
+The decisions and results from step 5. The code is in `scripts/forecast.py`, `scripts/evaluate_forecast.py` and `scripts/compare_models.py`.
 
 ## What it predicts
 
@@ -31,14 +31,12 @@ Average error as each group of inputs was added, on the year used to choose sett
 
 | Inputs | Error |
 |---|---|
-| Recent demand only | 7.3% |
-| + day of the week | 7.0% |
-| + time of year | 6.9% |
-| + Eid and Ramadan | 6.6% |
-| + other public holidays | 6.6% |
-| + same time last year | 6.6% |
+| Recent demand only | 7.5% |
+| + day of the week | 7.1% |
+| + time of year | 6.8% |
+| + Eid and Ramadan | 6.5% |
 
-Public holidays and last year's demand did not help, so they were left out.
+In an early trial, other public holidays and last year's demand did not help, so they were left out. That trial is not in the repository.
 
 ## Model
 
@@ -49,6 +47,8 @@ Public holidays and last year's demand did not help, so they were left out.
 | Gradient boosting | 6.5% |
 
 Gradient boosting was chosen because it trains in seconds and can directly minimise the average error. Random forest is just as accurate.
+
+Run `uv run python -m scripts.compare_models` to rebuild both comparison tables.
 
 ## Final test
 

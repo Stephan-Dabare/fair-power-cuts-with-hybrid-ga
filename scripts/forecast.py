@@ -91,18 +91,25 @@ def make_inputs(demand, ahead):
     return inputs
 
 
-def train_model(demand, measured, period):
-    """Learn demand as a share of the usual level (the average of the last 7 evenings)."""
-    rows = pd.concat([
+def make_rows(demand, measured, period):
+    """Put the inputs beside the measured demand, for every evening ahead."""
+    return pd.concat([
         make_inputs(demand, ahead).assign(demand=measured.stack()).loc[period]
         for ahead in EVENINGS_AHEAD
     ]).dropna()
-    model = HistGradientBoostingRegressor(
+
+
+def new_model():
+    return HistGradientBoostingRegressor(
         loss="absolute_error", learning_rate=0.05, max_iter=300,
         max_leaf_nodes=15, min_samples_leaf=50, early_stopping=False, random_state=0,
     )
-    return model.fit(rows[INPUTS], rows["demand"] / rows["usual"])
 
+
+def train_model(demand, measured, period):
+    """Learn demand as a share of the usual level (the average of the last 7 evenings)."""
+    rows = make_rows(demand, measured, period)
+    return new_model().fit(rows[INPUTS], rows["demand"] / rows["usual"])
 
 def model_forecast(model, demand, ahead):
     """Turn the predicted share back into MW, with one row per evening."""
