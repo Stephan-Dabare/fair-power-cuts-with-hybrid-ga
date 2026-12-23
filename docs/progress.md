@@ -15,7 +15,7 @@ Last updated: 2026-12-23
 | 2.4 | Project docs | Done | Added `docs/plan.md` and `docs/progress.md`. |
 | **3** | **uv** | **Done** | |
 | 3.1 | Python setup | Done | Set up `pyproject.toml` and `.python-version` with Python 3.13. |
-| **4** | **Explore and clean the data** | **In progress** | |
+| **4** | **Explore and clean the data** | **Done** | |
 | 4.1 | Add the raw data | Done | Added the raw Bangladesh power data with a source note, and installed pandas and openpyxl to read it. |
 | 4.2 | Look inside the raw data | Done | Checked the raw data in five small steps and wrote up the results in `docs/data_findings.md`. |
 | 4.2.1 | Overview | Done | Checked the columns, size and period: 92,650 rows from April 2015 to June 2025. |
@@ -27,8 +27,12 @@ Last updated: 2026-12-23
 | 4.3.1 | Which data to use | Done | Chose the years for demand and for shortages, and kept the 17:00 to 22:00 planning window. |
 | 4.3.2 | Wrong and repeated values | Done | Set three checks for wrong values and a rule for repeated hours. |
 | 4.3.3 | Missing hours | Done | Compared two ways of filling gaps and chose a straight line for gaps of up to 3 hours. |
-| 4.4 | Write the cleaning code | Next | |
-| 5 | ML demand forecast | To do | |
+| 4.4 | Write the cleaning code | Done | Turned the agreed rules into code in `scripts/cleaning.py`. |
+| 4.4.1 | Load the data and choose the rows | Done | Kept the hourly rows from 2018, without the blackout day: 65,287 rows. |
+| 4.4.2 | Wrong and repeated values | Done | Removed 108 wrong rows and 164 extra copies of repeated hours. |
+| 4.4.3 | Fill short gaps and save | Done | Filled 248 missing hours, marked them, and saved the clean data. |
+| 4.4.4 | Test the cleaning rules | Done | Wrote 7 tests with pytest, covering every cleaning rule. |
+| 5 | ML demand forecast | Next | |
 | 6 | 60 areas | To do | |
 | 7 | Stochastic scenarios | To do | |
 | 8 | Chromosome and constraints | To do | |
