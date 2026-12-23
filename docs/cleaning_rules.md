@@ -18,7 +18,7 @@ Apply these in order:
 
 1. **Limits:** remove a row if demand or generation is outside 2,500 to 18,000 MW, or load shedding is outside 0 to 5,000 MW.
 2. **Balance:** remove a row if demand differs from generation plus load shedding by more than 5%.
-3. **Repeated hours:** keep the copy whose demand is closest to the average of the hours before and after. If there are no neighbours to compare, use the average of the copies.
+3. **Repeated hours:** keep the copy whose demand is closest to the average of the hours before and after.
 4. **Neighbours:** remove a row if demand differs by more than 25% from the average of the hours before and after.
 
 Wrong values are removed, not repaired, because repairing means guessing which number was wrong. The checks remove under 0.2% of the rows.
