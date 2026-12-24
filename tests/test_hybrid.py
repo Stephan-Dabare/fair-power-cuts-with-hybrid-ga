@@ -3,7 +3,6 @@
 import numpy as np
 import pytest
 
-from scripts.optimisation import ga
 from scripts.optimisation.ga import Settings, improve, run_ga
 from scripts.optimisation.hybrid import HYBRID, PLAIN, run_local_search
 from scripts.optimisation.plans import ITEMS, random_plan
@@ -28,13 +27,13 @@ def test_local_search_improves_a_plan_and_returns_its_score(random):
     assert (start == before).all()
 
 
-def test_the_hybrid_ga_improves_the_best_plan_and_writes_it_back(random, monkeypatch):
-    monkeypatch.setattr(ga, "PLANS", 100)  # about one generation of the hybrid GA
+def test_the_hybrid_ga_improves_the_best_plan_and_writes_it_back(random):
     plan = random_plan(random)
     good = improve(plan, in_number_order(plan), in_number_order, 500, 0.5, random)[0]
-    plain = run_ga(in_number_order, [good], Settings(population=10))[1]["best"]
-    with_search = run_ga(in_number_order, [good], Settings(population=10, tries=100))[1]["best"]
-    assert with_search[1] > plain[1]
+    plain, hybrid = Settings(population=10), Settings(population=10, tries=100)
+    after_plain = run_ga(in_number_order, [good], plain, plans=100)[1]["best"][1]
+    after_hybrid = run_ga(in_number_order, [good], hybrid, plans=100)[1]["best"][1]
+    assert after_hybrid > after_plain
 
 
 @pytest.mark.parametrize("settings", [PLAIN, HYBRID, Settings(population=10, tries=400)])

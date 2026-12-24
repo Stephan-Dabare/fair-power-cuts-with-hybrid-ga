@@ -29,12 +29,11 @@ def test_order_crossover_keeps_a_section_and_every_item(random):
         assert (child == mother).any()
 
 
-def test_order_crossover_matches_the_lecture_example(monkeypatch):
+def test_order_crossover_matches_the_lecture_example():
     class Sections:
         def choice(self, *args, **kwargs):
             return [3, 7]
 
-    monkeypatch.setattr(ga, "ITEMS", 9)
     mother = np.array([9, 3, 7, 1, 6, 2, 8, 4, 5])
     father = np.array([1, 2, 3, 4, 5, 6, 7, 8, 9])
     child = ga.order_crossover(mother, father, Sections())
@@ -67,8 +66,7 @@ def test_the_ga_improves_and_never_loses_the_best_plan(random):
     assert in_number_order(best) == history["best"].iloc[-1] > 2 * history["best"].iloc[0]
 
 
-def test_the_same_seed_gives_the_same_plan(random, monkeypatch):
-    monkeypatch.setattr(ga, "PLANS", 300)
+def test_the_same_seed_gives_the_same_plan(random):
     start = random_plan(random)
-    first, second = [ga.run_ga(in_number_order, [start])[0] for _ in range(2)]
+    first, second = [ga.run_ga(in_number_order, [start], plans=300)[0] for _ in range(2)]
     assert (first == second).all()
