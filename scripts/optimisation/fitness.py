@@ -1,0 +1,57 @@
+"""Give every power-cut plan one score. Higher is better, and the simple rota scores 0.5."""
+
+import numpy as np
+import pandas as pd
+
+from scripts.optimisation.plans import EVENINGS, HOURS, apply_plan, random_plan
+from scripts.simulation.areas import AREAS, make_areas
+from scripts.simulation.scenarios import load_weeks, make_scenarios
+
+OBJECTIVES = ["Not covered (MWh)", "Essential hours", "Unfairness"]
+WEIGHTS = np.array([0.5, 0.3, 0.2])
+GROUP = AREAS // HOURS  # the simple rota has 10 areas in every hour
+
+
+def simple_rota():
+    """Areas in number order, 10 an hour. Each evening starts 12 areas later than the last."""
+    dividers = np.arange(AREAS + 1, AREAS + HOURS)
+    plan = []
+    for evening in range(EVENINGS):
+        order = np.roll(np.arange(1, AREAS + 1), -12 * evening)
+        plan.append(np.insert(order, range(GROUP, AREAS, GROUP), dividers))
+    return np.array(plan)
+
+
+def measure(plan, areas, demand, shortage):
+    """Return the three objectives, averaged over all possible weeks. Lower is better."""
+    uncovered, cut = apply_plan(plan, areas["share"].to_numpy(), demand, shortage)
+    hours = cut.sum(axis=1)  # weeks x areas
+    essential = areas["essential"].to_numpy()
+    essential_hours = hours[:, essential].sum(axis=1)
+    unfairness = hours[:, ~essential].std(axis=1)
+    return np.array([uncovered.mean(), essential_hours.mean(), unfairness.mean()])
+
+
+def make_fitness(areas, demand, shortage):
+    """Return a function that scores any plan on these possible weeks."""
+    rota = measure(simple_rota(), areas, demand, shortage)
+
+    def fitness(plan):
+        cost = (WEIGHTS * measure(plan, areas, demand, shortage) / rota).sum()
+        return 1 / (1 + cost)
+
+    return fitness
+
+
+if __name__ == "__main__":
+    areas = make_areas()
+    demand, shortage = make_scenarios(load_weeks(), pd.Timestamp("2024-05-02"), count=1000)
+    fitness = make_fitness(areas, demand, shortage)
+
+    plans = {"Random plan": random_plan(np.random.default_rng(0)), "Simple rota": simple_rota()}
+    table = pd.DataFrame(
+        {name: measure(plan, areas, demand, shortage) for name, plan in plans.items()},
+        index=OBJECTIVES,
+    )
+    table.loc["Fitness"] = [fitness(plan) for plan in plans.values()]
+    print(table.round(2).to_string())

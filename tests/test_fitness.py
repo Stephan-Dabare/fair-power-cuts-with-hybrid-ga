@@ -1,0 +1,55 @@
+"""Check that better plans get a higher score."""
+
+import numpy as np
+import pytest
+
+from scripts.optimisation.fitness import make_fitness, measure, simple_rota
+from scripts.optimisation.plans import EVENINGS, HOURS, ITEMS, split_into_hours
+from scripts.simulation.areas import make_areas
+
+SAME_SIZE = make_areas().assign(share=0.01)  # every area is 1% of demand
+ESSENTIAL = SAME_SIZE.index[SAME_SIZE["essential"]]
+
+
+def possible_weeks(*shortage_shares):
+    """One week for each shortage share. Demand is always 10,000 MW."""
+    demand = np.full((len(shortage_shares), EVENINGS, HOURS), 10_000.0)
+    return demand, demand * np.reshape(shortage_shares, (-1, 1, 1))
+
+
+def test_the_simple_rota_has_ten_areas_an_hour_and_scores_one_half():
+    for evening_list in simple_rota():
+        assert sorted(evening_list) == list(range(1, ITEMS + 1))
+        assert [len(group) for group in split_into_hours(evening_list)] == [10] * HOURS
+    fitness = make_fitness(SAME_SIZE, *possible_weeks(0.05, 0.12))
+    assert fitness(simple_rota()) == pytest.approx(0.5)
+
+
+def test_the_objectives_are_averaged_over_the_weeks():
+    # No shortage in one week. In the other, 12% is needed but an hour only has 10 areas.
+    uncovered, essential, unfairness = measure(simple_rota(), SAME_SIZE, *possible_weeks(0, 0.12))
+    assert uncovered == pytest.approx(0.02 * 10_000 * EVENINGS * HOURS / 2)
+    assert essential == len(ESSENTIAL) * EVENINGS / 2
+    assert unfairness == 0  # every area is cut equally often
+
+
+def test_cutting_the_same_areas_every_evening_is_less_fair():
+    same_every_evening = np.tile(simple_rota()[0], (EVENINGS, 1))
+    weeks = possible_weeks(0.05)
+    unfairness = measure(same_every_evening, SAME_SIZE, *weeks)[2]
+    assert unfairness > measure(simple_rota(), SAME_SIZE, *weeks)[2]
+
+
+def test_cutting_essential_areas_last_scores_higher():
+    plan = simple_rota()
+    for evening_list in plan:
+        for start in range(0, ITEMS, 11):
+            group = evening_list[start:start + 10]
+            group[:] = sorted(group, key=lambda area: area in ESSENTIAL)
+    fitness = make_fitness(SAME_SIZE, *possible_weeks(0.05, 0.12))
+    assert fitness(plan) > fitness(simple_rota())
+
+    # In a mild week no essential area is cut, so unfairness is only between ordinary areas.
+    _, essential, unfairness = measure(plan, SAME_SIZE, *possible_weeks(0.05))
+    assert essential == 0
+    assert unfairness > 0
