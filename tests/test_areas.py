@@ -2,7 +2,7 @@
 
 import pytest
 
-from scripts.areas import make_areas
+from scripts.simulation.areas import make_areas
 
 
 def test_there_are_60_areas_and_9_are_essential():

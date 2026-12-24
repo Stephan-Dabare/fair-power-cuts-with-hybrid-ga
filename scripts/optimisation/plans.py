@@ -7,9 +7,9 @@ The dividers split the list into 6 groups, one for each hour from 17:00 to 22:00
 import numpy as np
 import pandas as pd
 
-from scripts.areas import AREAS, make_areas
-from scripts.forecast import EVENING_HOURS, EVENINGS_AHEAD
-from scripts.scenarios import load_weeks, make_scenarios
+from scripts.forecasting.forecast import EVENING_HOURS, EVENINGS_AHEAD
+from scripts.simulation.areas import AREAS, make_areas
+from scripts.simulation.scenarios import load_weeks, make_scenarios
 
 EVENINGS = len(EVENINGS_AHEAD)
 HOURS = len(EVENING_HOURS)

@@ -1,8 +1,8 @@
-"""Check that each cleaning rule does what docs/cleaning_rules.md says."""
+"""Check that each cleaning rule does what docs/forecasting/cleaning_rules.md says."""
 
 import pandas as pd
 
-from scripts.cleaning import fill_short_gaps, remove_wrong_values, select_rows
+from scripts.forecasting.cleaning import fill_short_gaps, remove_wrong_values, select_rows
 
 
 def make_rows(times, demand, generation=None, shedding=0):

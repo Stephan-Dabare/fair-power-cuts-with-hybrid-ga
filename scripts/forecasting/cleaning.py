@@ -1,4 +1,4 @@
-"""Clean the raw power data, following docs/cleaning_rules.md."""
+"""Clean the raw power data, following docs/forecasting/cleaning_rules.md."""
 
 from pathlib import Path
 

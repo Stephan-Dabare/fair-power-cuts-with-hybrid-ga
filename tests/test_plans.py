@@ -3,8 +3,15 @@
 import numpy as np
 import pytest
 
-from scripts.areas import AREAS, make_areas
-from scripts.plans import EVENINGS, HOURS, ITEMS, apply_plan, random_plan, split_into_hours
+from scripts.optimisation.plans import (
+    EVENINGS,
+    HOURS,
+    ITEMS,
+    apply_plan,
+    random_plan,
+    split_into_hours,
+)
+from scripts.simulation.areas import AREAS, make_areas
 
 SHARE = np.full(AREAS, 0.01)  # every area is 1% of demand, to make the answers easy
 

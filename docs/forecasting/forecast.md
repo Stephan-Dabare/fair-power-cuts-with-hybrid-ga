@@ -1,6 +1,6 @@
 # Demand forecast
 
-The decisions and results from step 5. The code is in `scripts/forecast.py`, `scripts/evaluate_forecast.py` and `scripts/compare_models.py`.
+The decisions and results from step 5. The code is in `scripts/forecasting/forecast.py`, `scripts/forecasting/evaluate_forecast.py` and `scripts/forecasting/compare_models.py`.
 
 ## What it predicts
 
@@ -48,7 +48,7 @@ Ramadan was also tried as an input. It did not help, so it was removed. In an ea
 
 Gradient boosting was chosen because it trains in seconds and can directly minimise the average error. Random forest is almost as accurate.
 
-Run `uv run python -m scripts.compare_models` to rebuild both comparison tables.
+Run `uv run python -m scripts.forecasting.compare_models` to rebuild both comparison tables.
 
 ## Final test
 

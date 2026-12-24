@@ -1,4 +1,4 @@
-"""Rebuild the two comparison tables in docs/forecast.md, without using the final test year."""
+"""Rebuild the comparison tables in docs/forecasting/forecast.md. The final year is not used."""
 
 from sklearn.compose import make_column_transformer
 from sklearn.ensemble import RandomForestRegressor
@@ -6,7 +6,7 @@ from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from scripts.forecast import CHOOSE, INPUTS, LEARN, load_evenings, make_rows, new_model
+from scripts.forecasting.forecast import CHOOSE, INPUTS, LEARN, load_evenings, make_rows, new_model
 
 RECENT = ["ahead", "hour", "last_evening", "last_week", "last_28_evenings"]
 FESTIVALS = ["days_from_fitr", "days_from_adha"]

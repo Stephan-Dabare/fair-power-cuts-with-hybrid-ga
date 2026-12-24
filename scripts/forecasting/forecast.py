@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 
-from scripts.cleaning import CLEAN_FILE
+from scripts.forecasting.cleaning import CLEAN_FILE
 
 EVENING_HOURS = range(17, 23)
 EVENINGS_AHEAD = range(1, 6)

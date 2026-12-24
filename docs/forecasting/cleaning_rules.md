@@ -1,6 +1,6 @@
 # Cleaning rules
 
-The rules agreed in step 4.3 and simplified in step 8.5, based on `docs/data_findings.md`. The raw file is never changed.
+The rules agreed in step 4.3 and simplified in step 8.5, based on `docs/forecasting/data_findings.md`. The raw file is never changed.
 
 ## 1. Which data to use
 

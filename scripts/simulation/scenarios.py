@@ -3,9 +3,9 @@
 import numpy as np
 import pandas as pd
 
-from scripts.cleaning import CLEAN_FILE
-from scripts.evaluate_forecast import ERRORS_FILE
-from scripts.forecast import EVENING_HOURS, EVENINGS_AHEAD
+from scripts.forecasting.cleaning import CLEAN_FILE
+from scripts.forecasting.evaluate_forecast import ERRORS_FILE
+from scripts.forecasting.forecast import EVENING_HOURS, EVENINGS_AHEAD
 
 FIRST_SHORTAGE_DAY = "2022-07-19"  # shortages are barely recorded before this
 SHORT_HOURS = 3                    # plan only after an evening with this many short hours

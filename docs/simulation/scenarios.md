@@ -1,6 +1,6 @@
 # Shortage scenarios
 
-The decisions and results from step 7. The code is in `scripts/scenarios.py` and `scripts/evaluate_scenarios.py`.
+The decisions and results from step 7. The code is in `scripts/simulation/scenarios.py` and `scripts/simulation/evaluate_scenarios.py`.
 
 ## How one possible week is made
 
@@ -31,7 +31,7 @@ The method was chosen on the settings year and then checked on the final year. T
 | Milder than the range | 14% | 16% | 10% |
 | Worse than the range | 7% | 13% | 10% |
 
-It passed narrowly, and the method was not changed afterwards. The check was repeated after the code was simplified, with the same result on the final year. Run `uv run python -m scripts.evaluate_scenarios` to repeat it.
+It passed narrowly, and the method was not changed afterwards. The check was repeated after the code was simplified, with the same result on the final year. Run `uv run python -m scripts.simulation.evaluate_scenarios` to repeat it.
 
 ## Weaknesses
 

@@ -1,6 +1,6 @@
 # Simulated areas
 
-The decisions from step 6. The code is in `scripts/areas.py`.
+The decisions from step 6. The code is in `scripts/simulation/areas.py`.
 
 The dataset only has national totals, so the 60 areas are simulated. National demand and shortages are real. The split between areas is an assumption.
 
