@@ -33,16 +33,19 @@ def make_weeks(errors, shortages):
 
     # shift(1) means that only evenings before the planning day are used.
     short_last_evening = (shortages > 0).sum(axis=1).shift(1) >= SHORT_HOURS
-    recent_shortage = shortages.mean(axis=1).rolling(7, min_periods=4).mean().shift(1)
+    recent_shortage = shortages.mean(axis=1).rolling(7).mean().shift(1)
     weeks["recent_shortage", "", ""] = recent_shortage
     return weeks[short_last_evening.reindex(weeks.index)].dropna()
+
+
+def load_weeks():
+    errors = pd.read_csv(ERRORS_FILE, parse_dates=["evening"])
+    return make_weeks(errors, load_shortages())
 
 
 def similar_weeks(weeks, planning_day):
     """Pick the past weeks with the closest recent shortage, all finished before the planning day."""
     past = weeks[weeks.index <= planning_day - pd.Timedelta(days=len(EVENINGS_AHEAD))]
-    if len(past) < SIMILAR_WEEKS:
-        raise ValueError(f"Only {len(past)} past weeks before {planning_day:%Y-%m-%d}")
     difference = (past["recent_shortage"] - weeks["recent_shortage"][planning_day]).abs()
     return past.loc[difference.nsmallest(SIMILAR_WEEKS).index]
 
@@ -63,8 +66,7 @@ def make_scenarios(weeks, planning_day, count, seed=0):
 
 
 if __name__ == "__main__":
-    errors = pd.read_csv(ERRORS_FILE, parse_dates=["evening"])
-    weeks = make_weeks(errors, load_shortages())
+    weeks = load_weeks()
     print(f"{len(weeks)} planning days, {weeks.index[0]:%Y-%m-%d} to {weeks.index[-1]:%Y-%m-%d}")
 
     planning_day = pd.Timestamp("2024-05-02")

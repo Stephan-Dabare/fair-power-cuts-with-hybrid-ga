@@ -23,7 +23,7 @@ EID_AL_ADHA = pd.to_datetime([
 ])
 INPUTS = [
     "ahead", "hour", "last_evening", "last_week", "last_28_evenings",
-    "weekday", "day_of_year", "days_from_fitr", "days_from_adha", "ramadan",
+    "weekday", "day_of_year", "days_from_fitr", "days_from_adha",
 ]
 
 
@@ -64,12 +64,6 @@ def days_from_nearest(evenings, festival):
     return days[np.arange(len(days)), nearest].clip(-10, 10)
 
 
-def is_ramadan(evenings):
-    """Ramadan is taken as the 30 days before Eid al-Fitr."""
-    days_before = -np.subtract.outer(evenings, EID_AL_FITR) / pd.Timedelta(days=1)
-    return ((days_before > 0) & (days_before <= 30)).any(axis=1)
-
-
 def make_inputs(demand, ahead):
     """One row per evening and hour, using only what is known `ahead` days earlier."""
     usual = demand.rolling(7).mean().shift(ahead)
@@ -87,7 +81,6 @@ def make_inputs(demand, ahead):
     inputs["day_of_year"] = evenings.day_of_year
     inputs["days_from_fitr"] = days_from_nearest(evenings, EID_AL_FITR)
     inputs["days_from_adha"] = days_from_nearest(evenings, EID_AL_ADHA)
-    inputs["ramadan"] = is_ramadan(evenings)
     return inputs
 
 
@@ -110,6 +103,7 @@ def train_model(demand, measured, period):
     """Learn demand as a share of the usual level (the average of the last 7 evenings)."""
     rows = make_rows(demand, measured, period)
     return new_model().fit(rows[INPUTS], rows["demand"] / rows["usual"])
+
 
 def model_forecast(model, demand, ahead):
     """Turn the predicted share back into MW, with one row per evening."""

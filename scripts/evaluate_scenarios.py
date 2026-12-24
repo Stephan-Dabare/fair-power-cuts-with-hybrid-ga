@@ -2,9 +2,8 @@
 
 import pandas as pd
 
-from scripts.evaluate_forecast import ERRORS_FILE
 from scripts.forecast import CHOOSE, TEST
-from scripts.scenarios import load_shortages, make_scenarios, make_weeks
+from scripts.scenarios import load_weeks, make_scenarios
 
 
 def compare_with_reality(weeks, year):
@@ -37,7 +36,7 @@ def summarise(result):
 
 
 if __name__ == "__main__":
-    weeks = make_weeks(pd.read_csv(ERRORS_FILE, parse_dates=["evening"]), load_shortages())
+    weeks = load_weeks()
     years = {"Settings year": CHOOSE, "Final year": TEST}
     table = {name: summarise(compare_with_reality(weeks, year)) for name, year in years.items()}
     print(pd.DataFrame(table).round().astype(int).to_string())

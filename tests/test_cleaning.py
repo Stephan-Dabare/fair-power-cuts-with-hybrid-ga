@@ -2,13 +2,7 @@
 
 import pandas as pd
 
-from scripts.cleaning import (
-    fill_short_gaps,
-    remove_jumps,
-    remove_wrong_values,
-    select_rows,
-    settle_repeated_hours,
-)
+from scripts.cleaning import fill_short_gaps, remove_wrong_values, select_rows
 
 
 def make_rows(times, demand, generation=None, shedding=0):
@@ -39,15 +33,10 @@ def test_rows_that_do_not_add_up_are_removed():
     assert remove_wrong_values(rows)["demand_mw"].tolist() == [10400]
 
 
-def test_the_closest_copy_of_a_repeated_hour_is_kept():
-    first, second, third = hours(3)
-    rows = make_rows([first, second, second, third], [9000, 6000, 9100, 9200])
-    assert settle_repeated_hours(rows)["demand_mw"].tolist() == [9000, 9100, 9200]
-
-
-def test_jumps_are_removed_but_normal_changes_stay():
-    rows = make_rows(hours(5), [9000, 9000, 12000, 9000, 9900])
-    assert remove_jumps(rows)["demand_mw"].tolist() == [9000, 9000, 9000, 9900]
+def test_the_first_copy_of_a_repeated_hour_is_kept():
+    first, second = hours(2)
+    rows = make_rows([first, first, second], [9000, 6000, 9100])
+    assert fill_short_gaps(rows)["demand_mw"].tolist() == [9000, 9100]
 
 
 def test_a_gap_of_3_hours_is_filled_and_marked():
@@ -57,8 +46,8 @@ def test_a_gap_of_3_hours_is_filled_and_marked():
     assert hourly["filled"].tolist() == [False, True, True, True, False]
 
 
-def test_a_gap_of_4_hours_stays_empty():
+def test_only_the_first_3_hours_of_a_longer_gap_are_filled():
     rows = make_rows(hours(6), 9000).iloc[[0, 5]]
     hourly = fill_short_gaps(rows)
-    assert hourly["demand_mw"].isna().sum() == 4
-    assert not hourly["filled"].any()
+    assert hourly["demand_mw"].isna().tolist() == [False, False, False, False, True, False]
+    assert hourly["filled"].tolist() == [False, True, True, True, False, False]

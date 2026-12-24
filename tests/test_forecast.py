@@ -8,7 +8,6 @@ from scripts.forecast import (
     EVENING_HOURS,
     EVENINGS_AHEAD,
     days_from_nearest,
-    is_ramadan,
     make_inputs,
     percentage_error,
     simple_forecasts,
@@ -53,8 +52,7 @@ def test_model_inputs_never_use_the_future(ahead):
     assert before.loc[evening].equals(after.loc[evening])
 
 
-def test_eid_and_ramadan():
+def test_days_from_the_nearest_eid():
     evenings = pd.to_datetime(["2023-04-20", "2023-04-22", "2023-04-24", "2023-08-01"])
     eid = pd.to_datetime(["2022-05-03", "2023-04-22"])
     assert days_from_nearest(evenings, eid).tolist() == [-2, 0, 2, 10]
-    assert is_ramadan(evenings).tolist() == [True, False, False, False]

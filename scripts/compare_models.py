@@ -9,12 +9,12 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from scripts.forecast import CHOOSE, INPUTS, LEARN, load_evenings, make_rows, new_model
 
 RECENT = ["ahead", "hour", "last_evening", "last_week", "last_28_evenings"]
-FESTIVALS = ["days_from_fitr", "days_from_adha", "ramadan"]
+FESTIVALS = ["days_from_fitr", "days_from_adha"]
 INPUT_GROUPS = {
     "Recent demand only": RECENT,
     "+ day of the week": RECENT + ["weekday"],
     "+ time of year": RECENT + ["weekday", "day_of_year"],
-    "+ Eid and Ramadan": RECENT + ["weekday", "day_of_year"] + FESTIVALS,
+    "+ Eid": RECENT + ["weekday", "day_of_year"] + FESTIVALS,
 }
 
 

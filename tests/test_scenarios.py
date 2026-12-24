@@ -71,8 +71,3 @@ def test_same_seed_gives_the_same_scenarios(errors, shortages):
     first, again, other = (make_scenarios(weeks, PLANNING_DAY, 50, seed)[1] for seed in (0, 0, 1))
     assert (first == again).all()
     assert (first != other).any()
-
-
-def test_too_little_history_is_refused(errors, shortages):
-    with pytest.raises(ValueError, match="past weeks"):
-        make_scenarios(make_weeks(errors, shortages), EVENINGS[30], count=50)

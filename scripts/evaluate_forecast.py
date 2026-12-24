@@ -49,4 +49,4 @@ if __name__ == "__main__":
     final = errors[-1]["error_mw"]
     print(f"Typical error: {final.abs().mean():.0f} MW. Average error: {final.mean():+.0f} MW")
 
-    pd.concat(errors).round(1).to_csv(ERRORS_FILE, index=False)
+    pd.concat(errors).to_csv(ERRORS_FILE, index=False, float_format="%.1f")

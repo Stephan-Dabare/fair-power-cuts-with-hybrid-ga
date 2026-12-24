@@ -8,9 +8,8 @@ import numpy as np
 import pandas as pd
 
 from scripts.areas import AREAS, make_areas
-from scripts.evaluate_forecast import ERRORS_FILE
 from scripts.forecast import EVENING_HOURS, EVENINGS_AHEAD
-from scripts.scenarios import load_shortages, make_scenarios, make_weeks
+from scripts.scenarios import load_weeks, make_scenarios
 
 EVENINGS = len(EVENINGS_AHEAD)
 HOURS = len(EVENING_HOURS)
@@ -48,8 +47,7 @@ def apply_plan(plan, share, demand, shortage):
 
 
 if __name__ == "__main__":
-    weeks = make_weeks(pd.read_csv(ERRORS_FILE, parse_dates=["evening"]), load_shortages())
-    demand, shortage = make_scenarios(weeks, pd.Timestamp("2024-05-02"), count=1000)
+    demand, shortage = make_scenarios(load_weeks(), pd.Timestamp("2024-05-02"), count=1000)
     areas = make_areas()
 
     plan = random_plan(np.random.default_rng(0))
