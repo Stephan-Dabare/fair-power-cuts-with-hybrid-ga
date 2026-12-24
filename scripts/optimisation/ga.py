@@ -1,4 +1,6 @@
-"""A plain genetic algorithm (GA) that improves power-cut plans."""
+"""A genetic algorithm (GA) that improves power-cut plans."""
+
+from typing import NamedTuple
 
 import numpy as np
 import pandas as pd
@@ -9,18 +11,24 @@ from scripts.optimisation.rules import protected_rota, smart_rota
 from scripts.simulation.areas import make_areas
 from scripts.simulation.scenarios import load_weeks, make_scenarios
 
-# Starting values, to be tuned in step 13.
-POPULATION = 50
-GENERATIONS = 100
-TOURNAMENT = 3
-CROSSOVER_RATE = 0.8
-MUTATION_RATE = 0.5
+PLANS = 5000  # every method tries about this many plans
 ELITES = 2
 
 
-def select(population, scores, random):
-    """Tournament: pick 3 plans at random and return the best one."""
-    players = random.choice(len(population), TOURNAMENT, replace=False)
+class Settings(NamedTuple):
+    """The starting values of the plain GA. With tries above 0 it becomes the hybrid GA."""
+
+    population: int = 50
+    tournament: int = 3
+    crossover: float = 0.8  # share of children made by crossover
+    mutation: float = 0.5  # share of children that get one small change
+    swaps: float = 0.5  # share of small changes that swap two items, the others move one
+    tries: int = 0  # local search tries on the best plan in every generation
+
+
+def select(population, scores, tournament, random):
+    """Tournament: pick a few plans at random and return the best one."""
+    players = random.choice(len(population), tournament, replace=False)
     return population[max(players, key=lambda player: scores[player])]
 
 
@@ -33,45 +41,44 @@ def order_crossover(mother, father, random):
     return np.roll(np.concatenate([section, rest]), start)
 
 
-def mutate(plan, random):
+def mutate(plan, swaps, random):
     """In one evening, swap two items or move one item to another place."""
     plan = plan.copy()
     evening = plan[random.integers(EVENINGS)]
     first, second = random.choice(ITEMS, 2, replace=False)
-    if random.random() < 0.5:
+    if random.random() < swaps:
         evening[[first, second]] = evening[[second, first]]
     else:
         evening[:] = np.insert(np.delete(evening, first), second, evening[first])
     return plan
 
 
-def make_child(population, scores, random):
-    mother = select(population, scores, random)
-    father = select(population, scores, random)
+def make_child(population, scores, settings, random):
+    mother = select(population, scores, settings.tournament, random)
+    father = select(population, scores, settings.tournament, random)
     child = mother
-    if random.random() < CROSSOVER_RATE:
+    if random.random() < settings.crossover:
         child = np.array([order_crossover(m, f, random) for m, f in zip(mother, father)])
-    if random.random() < MUTATION_RATE:
-        child = mutate(child, random)
+    if random.random() < settings.mutation:
+        child = mutate(child, settings.swaps, random)
     return child
 
 
-def improve(plan, score, fitness, tries, random):
+def improve(plan, score, fitness, tries, swaps, random):
     """Local search: make one small change at a time and keep it if the score does not drop."""
     for _ in range(tries):
-        changed = mutate(plan, random)
+        changed = mutate(plan, swaps, random)
         new_score = fitness(changed)
         if new_score >= score:
             plan, score = changed, new_score
     return plan, score
 
 
-def run_ga(fitness, good_plans, seed=0, size=POPULATION, generations=GENERATIONS, tries=0):
-    """Return the best plan, and the best and average fitness of every generation.
-
-    With tries above 0 this is the hybrid GA: the best plan is improved in every generation.
-    """
+def run_ga(fitness, good_plans, settings=Settings(), seed=0):
+    """Return the best plan, and the best and average fitness of every generation."""
     random = np.random.default_rng(seed)
+    size, tries = settings.population, settings.tries
+    generations = round((PLANS - size) / (size - ELITES + tries))
     population = good_plans + [random_plan(random) for _ in range(size - len(good_plans))]
     scores = [fitness(plan) for plan in population]
     history = [(max(scores), np.mean(scores))]
@@ -80,10 +87,10 @@ def run_ga(fitness, good_plans, seed=0, size=POPULATION, generations=GENERATIONS
         best_first = np.argsort(scores)[::-1]
         best = best_first[0]
         population[best], scores[best] = improve(
-            population[best], scores[best], fitness, tries, random
+            population[best], scores[best], fitness, tries, settings.swaps, random
         )
         elites = [population[i] for i in best_first[:ELITES]]
-        children = [make_child(population, scores, random) for _ in range(size - ELITES)]
+        children = [make_child(population, scores, settings, random) for _ in range(size - ELITES)]
         scores = [scores[i] for i in best_first[:ELITES]] + [fitness(child) for child in children]
         population = elites + children
         history.append((max(scores), np.mean(scores)))

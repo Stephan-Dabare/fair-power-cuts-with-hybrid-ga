@@ -45,15 +45,16 @@ def test_mutation_changes_one_evening_and_keeps_the_parent(random):
     plan = random_plan(random)
     before = plan.copy()
     for _ in range(100):
-        child = ga.mutate(plan, random)
+        child = ga.mutate(plan, 0.5, random)
         assert is_legal(child)
         assert (child != plan).any(axis=1).sum() == 1
+        assert (ga.mutate(plan, 1, random) != plan).sum() == 2  # swaps only
     assert (plan == before).all()
 
 
 def test_selection_prefers_better_plans(random):
     population = list(range(10))
-    picked = [ga.select(population, population, random) for _ in range(1000)]
+    picked = [ga.select(population, population, 3, random) for _ in range(1000)]
     assert np.mean(picked) > 6
 
 
@@ -66,7 +67,8 @@ def test_the_ga_improves_and_never_loses_the_best_plan(random):
     assert in_number_order(best) == history["best"].iloc[-1] > 2 * history["best"].iloc[0]
 
 
-def test_the_same_seed_gives_the_same_plan(random):
+def test_the_same_seed_gives_the_same_plan(random, monkeypatch):
+    monkeypatch.setattr(ga, "PLANS", 300)
     start = random_plan(random)
-    first, second = [ga.run_ga(in_number_order, [start], generations=5)[0] for _ in range(2)]
+    first, second = [ga.run_ga(in_number_order, [start])[0] for _ in range(2)]
     assert (first == second).all()
