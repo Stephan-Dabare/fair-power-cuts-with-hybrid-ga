@@ -32,12 +32,12 @@ def measure(plan, areas, demand, shortage):
     return np.array([uncovered.mean(), essential_hours.mean(), unfairness.mean()])
 
 
-def make_fitness(areas, demand, shortage):
+def make_fitness(areas, demand, shortage, weights=WEIGHTS):
     """Return a function that scores any plan on these possible weeks."""
     rota = measure(simple_rota(), areas, demand, shortage)
 
     def fitness(plan):
-        cost = (WEIGHTS * measure(plan, areas, demand, shortage) / rota).sum()
+        cost = (weights * measure(plan, areas, demand, shortage) / rota).sum()
         return 1 / (1 + cost)
 
     return fitness
