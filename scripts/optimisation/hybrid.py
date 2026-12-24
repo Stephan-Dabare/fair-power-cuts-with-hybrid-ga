@@ -9,9 +9,12 @@ from scripts.optimisation.rules import protected_rota, smart_rota
 from scripts.simulation.areas import make_areas
 from scripts.simulation.scenarios import load_weeks, make_scenarios
 
-# Starting values, to be tuned in step 13.
-HYBRID = Settings(population=20, tries=200)
-SEARCH_SWAPS = 0.5
+# The best settings found by tune.py.
+PLAIN = Settings(population=10, tournament=5, crossover=0.45, mutation=0.91, swaps=0.23)
+HYBRID = Settings(
+    population=20, tournament=5, crossover=0.62, mutation=0.45, swaps=0.49, tries=200
+)
+SEARCH_SWAPS = 0.98
 
 
 def run_local_search(fitness, plan, swaps=SEARCH_SWAPS, seed=0):
@@ -29,7 +32,7 @@ if __name__ == "__main__":
     rules = [simple_rota(), protected_rota(areas), smart_rota(areas, demand, shortage)]
     plans = {
         "Smart rota": rules[2],
-        "Plain GA": run_ga(fitness, rules)[0],
+        "Plain GA": run_ga(fitness, rules, PLAIN)[0],
         "Local search": run_local_search(fitness, rules[2]),
         "Hybrid GA": run_ga(fitness, rules, HYBRID)[0],
     }

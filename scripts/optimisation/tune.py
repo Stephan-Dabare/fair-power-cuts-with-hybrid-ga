@@ -8,7 +8,7 @@ import pandas as pd
 from scripts.forecasting.forecast import CHOOSE
 from scripts.optimisation.fitness import make_fitness, simple_rota
 from scripts.optimisation.ga import Settings, run_ga
-from scripts.optimisation.hybrid import HYBRID, SEARCH_SWAPS, run_local_search
+from scripts.optimisation.hybrid import run_local_search
 from scripts.optimisation.rules import protected_rota, smart_rota
 from scripts.simulation.areas import make_areas
 from scripts.simulation.scenarios import load_weeks, make_scenarios
@@ -30,7 +30,7 @@ def random_settings(random):
 def choose_settings():
     """The starting values and 14 random settings for every method."""
     random = np.random.default_rng(0)
-    plain, hybrid, search = [Settings()], [HYBRID], [SEARCH_SWAPS]
+    plain, hybrid, search = [Settings()], [Settings(population=20, tries=200)], [0.5]
     for _ in range(COUNT - 1):
         plain.append(random_settings(random))
         tries = int(random.choice([25, 50, 100, 200, 400]))

@@ -5,7 +5,7 @@ import pytest
 
 from scripts.optimisation import ga
 from scripts.optimisation.ga import Settings, improve, run_ga
-from scripts.optimisation.hybrid import HYBRID, run_local_search
+from scripts.optimisation.hybrid import HYBRID, PLAIN, run_local_search
 from scripts.optimisation.plans import ITEMS, random_plan
 
 
@@ -37,7 +37,7 @@ def test_the_hybrid_ga_improves_the_best_plan_and_writes_it_back(random, monkeyp
     assert with_search[1] > plain[1]
 
 
-@pytest.mark.parametrize("settings", [Settings(), HYBRID, Settings(population=10, tries=400)])
+@pytest.mark.parametrize("settings", [PLAIN, HYBRID, Settings(population=10, tries=400)])
 def test_the_ga_tries_about_as_many_plans_as_the_local_search(random, settings):
     start = random_plan(random)
     tried = []
