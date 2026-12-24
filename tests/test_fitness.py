@@ -53,3 +53,9 @@ def test_cutting_essential_areas_last_scores_higher():
     _, essential, unfairness = measure(plan, SAME_SIZE, *possible_weeks(0.05))
     assert essential == 0
     assert unfairness > 0
+
+
+def test_a_mild_day_still_gets_a_score():
+    fitness = make_fitness(SAME_SIZE, *possible_weeks(0.05))  # the simple rota covers everything
+    same_every_evening = np.tile(simple_rota()[0], (EVENINGS, 1))
+    assert 0 < fitness(same_every_evening) < fitness(simple_rota()) < 1

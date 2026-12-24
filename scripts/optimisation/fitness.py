@@ -35,6 +35,7 @@ def measure(plan, areas, demand, shortage):
 def make_fitness(areas, demand, shortage, weights=WEIGHTS):
     """Return a function that scores any plan on these possible weeks."""
     rota = measure(simple_rota(), areas, demand, shortage)
+    rota[rota == 0] = 1  # on a very mild day the rota covers everything, and 0 cannot divide
 
     def fitness(plan):
         cost = (weights * measure(plan, areas, demand, shortage) / rota).sum()
