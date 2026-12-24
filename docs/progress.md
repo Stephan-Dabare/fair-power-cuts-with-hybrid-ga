@@ -70,8 +70,12 @@ Last updated: 2026-12-24
 | 11.2 | Write the plain GA | Done | Wrote a GA that improves the simple rules. |
 | 11.3 | Test the plain GA | Done | Added 6 tests, including the crossover example from the lecture. |
 | 11.4 | Write down the decisions | Done | Recorded the design, the results and the weaknesses. |
-| 12 | Hybrid GA | Next | |
-| 13 | Parameter tuning | To do | |
+| **12** | **Hybrid GA** | **Done** | |
+| 12.1 | Choose the hybrid design | Done | Compared a few versions and picked the one that improves the best plan. |
+| 12.2 | Write the hybrid GA | Done | Added a local search to the GA, and kept the search alone as a rival. |
+| 12.3 | Test the hybrid GA | Done | Added 3 tests, including one that checks the comparison is fair. |
+| 12.4 | Write down the decisions | Done | Recorded the design, the results and the tie with the local search. |
+| 13 | Parameter tuning | Next | |
 | 14 | SR and MBF | To do | |
 | 15 | API and simple interface | To do | |
 | 16 | Modular diagram, report and viva preparation | To do | |
