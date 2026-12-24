@@ -60,8 +60,12 @@ Last updated: 2026-12-24
 | 9.2 | Score a plan | Done | Wrote a script that gives any plan one fitness value. |
 | 9.3 | Test the score | Done | Added 4 tests that check better plans score higher. |
 | 9.4 | Write down the decisions | Done | Recorded the formula, an example and the weaknesses. |
-| 10 | Simple rules | Next | |
-| 11 | Plain GA | To do | |
+| **10** | **Simple rules** | **Done** | |
+| 10.1 | Choose the rules | Done | Picked three rules, each a bit smarter than the last. |
+| 10.2 | Write the rules | Done | Wrote a script that makes the three plans and compares them. |
+| 10.3 | Test the rules | Done | Added 5 tests that check the plans are legal and follow their rule. |
+| 10.4 | Write down the decisions | Done | Recorded the rules, the results and the weaknesses. |
+| 11 | Plain GA | Next | |
 | 12 | Hybrid GA | To do | |
 | 13 | Parameter tuning | To do | |
 | 14 | SR and MBF | To do | |
