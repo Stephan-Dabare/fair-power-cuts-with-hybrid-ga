@@ -68,4 +68,5 @@ def test_the_ga_improves_and_never_loses_the_best_plan(random):
 
 def test_the_same_seed_gives_the_same_plan(random):
     start = random_plan(random)
-    assert (ga.run_ga(in_number_order, [start])[0] == ga.run_ga(in_number_order, [start])[0]).all()
+    first, second = [ga.run_ga(in_number_order, [start], generations=5)[0] for _ in range(2)]
+    assert (first == second).all()

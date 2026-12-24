@@ -56,17 +56,34 @@ def make_child(population, scores, random):
     return child
 
 
-def run_ga(fitness, good_plans, seed=0):
-    """Return the best plan, and the best and average fitness of every generation."""
+def improve(plan, score, fitness, tries, random):
+    """Local search: make one small change at a time and keep it if the score does not drop."""
+    for _ in range(tries):
+        changed = mutate(plan, random)
+        new_score = fitness(changed)
+        if new_score >= score:
+            plan, score = changed, new_score
+    return plan, score
+
+
+def run_ga(fitness, good_plans, seed=0, size=POPULATION, generations=GENERATIONS, tries=0):
+    """Return the best plan, and the best and average fitness of every generation.
+
+    With tries above 0 this is the hybrid GA: the best plan is improved in every generation.
+    """
     random = np.random.default_rng(seed)
-    population = good_plans + [random_plan(random) for _ in range(POPULATION - len(good_plans))]
+    population = good_plans + [random_plan(random) for _ in range(size - len(good_plans))]
     scores = [fitness(plan) for plan in population]
     history = [(max(scores), np.mean(scores))]
 
-    for _ in range(GENERATIONS):
+    for _ in range(generations):
         best_first = np.argsort(scores)[::-1]
+        best = best_first[0]
+        population[best], scores[best] = improve(
+            population[best], scores[best], fitness, tries, random
+        )
         elites = [population[i] for i in best_first[:ELITES]]
-        children = [make_child(population, scores, random) for _ in range(POPULATION - ELITES)]
+        children = [make_child(population, scores, random) for _ in range(size - ELITES)]
         scores = [scores[i] for i in best_first[:ELITES]] + [fitness(child) for child in children]
         population = elites + children
         history.append((max(scores), np.mean(scores)))
