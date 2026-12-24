@@ -55,8 +55,12 @@ Last updated: 2026-12-24
 | 8.4 | Write down the decisions | Done | Recorded the design, the constraints and the weaknesses. |
 | 8.5 | Review and simplify the code | Done | Removed cleaning rules, an input and rare-case checks that did not improve the results. |
 | 8.6 | Tidy the folders | Done | Grouped scripts and docs into forecasting, simulation and optimisation. |
-| 9 | Fitness function | Next | |
-| 10 | Simple rules | To do | |
+| **9** | **Fitness function** | **Done** | |
+| 9.1 | Choose the score | Done | Combined the three objectives with my 50/30/20 weights, compared with a simple rota. |
+| 9.2 | Score a plan | Done | Wrote a script that gives any plan one fitness value. |
+| 9.3 | Test the score | Done | Added 4 tests that check better plans score higher. |
+| 9.4 | Write down the decisions | Done | Recorded the formula, an example and the weaknesses. |
+| 10 | Simple rules | Next | |
 | 11 | Plain GA | To do | |
 | 12 | Hybrid GA | To do | |
 | 13 | Parameter tuning | To do | |
