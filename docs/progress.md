@@ -48,8 +48,12 @@ Last updated: 2026-12-23
 | 7.2 | Create the scenarios | Done | Wrote a script that makes many possible weeks of demand and shortages. |
 | 7.3 | Test and check the scenarios | Done | Added 8 tests and checked once on the final year: 71% inside the 80% range, a narrow pass. |
 | 7.4 | Write down the decisions | Done | Recorded the choices, the result and the weaknesses. |
-| 8 | Chromosome and constraints | Next | |
-| 9 | Fitness function | To do | |
+| **8** | **Chromosome and constraints** | **Done** | |
+| 8.1 | Design the chromosome | Done | Chose ordered lists with dividers, one-hour cuts and at most one cut per area each evening. |
+| 8.2 | Read and apply a plan | Done | Wrote a script that applies one plan to many possible weeks. |
+| 8.3 | Test the plans | Done | Added 6 tests, including a comparison with a step-by-step operator. |
+| 8.4 | Write down the decisions | Done | Recorded the design, the constraints and the weaknesses. |
+| 9 | Fitness function | Next | |
 | 10 | Simple rules | To do | |
 | 11 | Plain GA | To do | |
 | 12 | Hybrid GA | To do | |
