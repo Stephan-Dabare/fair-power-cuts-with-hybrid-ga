@@ -30,11 +30,11 @@ Random search: 15 settings for each method, the starting values and 14 random on
 | Local search | 0.772 | 0.775 | **0.777** |
 
 - The plain GA gained the most. Its three best settings all had a population of 10 and a tournament of 5.
-- The hybrid GA and the local search barely changed, so they are not sensitive to their settings.
+- The hybrid GA and the local search barely changed, as long as the search gets enough tries.
 - The hybrid GA was worst with only 25 local search tries per generation.
 
 ## Weaknesses
 
 - Each setting ran only once per day, so the order of the closest settings is partly luck.
-- The hybrid GA and the local search are still tied (0.7765 and 0.7773). Step 14 compares them with repeated runs.
+- The hybrid GA and the local search are still tied (0.7765 and 0.7773). The repeated runs are in `results.md`.
 - Two computers can differ by about 0.0001 in a score, probably because of rounding. This did not change the chosen values.

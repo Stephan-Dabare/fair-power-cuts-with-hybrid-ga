@@ -80,8 +80,13 @@ Last updated: 2026-12-24
 | 13.2 | Write the tuning script | Done | Wrote a script that tries 15 settings for each method on 4 days. |
 | 13.3 | Run it and set the values | Done | Ran 180 searches and used the best settings. |
 | 13.4 | Write down the decisions | Done | Recorded the method, the chosen values and the weaknesses. |
-| 14 | SR and MBF | Next | |
-| 15 | API and simple interface | To do | |
+| **14** | **SR and MBF** | **Done** | |
+| 14.1 | Define success | Done | Used the lecture's rule: at least 10% better than the smart rota. |
+| 14.2 | Write the final test | Done | Wrote the test and pushed it before running it. |
+| 14.3 | Run the final test | Done | Ran 600 searches on 10 days of the final year. |
+| 14.4 | Do three extra checks | Done | Checked real weeks, other weights and areas, and tiny problems. |
+| 14.5 | Write down the results | Done | Recorded the SR, the MBF, the checks and the weaknesses. |
+| 15 | API and simple interface | Next | |
 | 16 | Modular diagram, report and viva preparation | To do | |
 
 ## Decisions

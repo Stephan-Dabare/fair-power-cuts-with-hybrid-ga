@@ -27,6 +27,8 @@ The same local search also runs on its own, starting from the smart rota. It sho
 | Unfairness | 0.66 | 0.65 | 0.59 | 0.59 |
 | **Fitness** | **0.634** | **0.642** | **0.651** | **0.650** |
 
+These plans used the starting values. The tuned values give 0.649 for the plain GA, 0.651 for the local search and 0.650 for the hybrid GA.
+
 ## Comparison on 6 planning days
 
 The days are from June 2023 to June 2024, with 3 runs of each search on each day. These trials are not in the repository.
@@ -45,4 +47,4 @@ The days are from June 2023 to June 2024, with 3 runs of each search on each day
 ## Weaknesses
 
 - The hybrid GA does not beat the local search. The average gap was 0.001, and the local search was slightly ahead in 13 of 18 runs. So far, the gain comes from the local search and not from the GA part.
-- Step 13 tunes both with the same effort. Step 14 compares them again, also on tiny problems where the true best plan is known. The result will be reported either way.
+- Both were tuned with the same effort in step 13 and compared again in step 14. The local search stayed slightly ahead. See `results.md`.
