@@ -12,7 +12,7 @@ The hybrid GA is the plain GA with one extra step. In every generation, the best
 | Stop | After 23 generations, about 5,000 plans |
 | Selection, crossover, mutation | Same as the plain GA |
 
-The numbers are starting values, to be tuned in step 13.
+These are the starting values. The tuned values are in `tuning.md`.
 
 ## The rival
 

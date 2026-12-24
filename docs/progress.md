@@ -75,8 +75,12 @@ Last updated: 2026-12-24
 | 12.2 | Write the hybrid GA | Done | Added a local search to the GA, and kept the search alone as a rival. |
 | 12.3 | Test the hybrid GA | Done | Added 3 tests, including one that checks the comparison is fair. |
 | 12.4 | Write down the decisions | Done | Recorded the design, the results and the tie with the local search. |
-| 13 | Parameter tuning | Next | |
-| 14 | SR and MBF | To do | |
+| **13** | **Parameter tuning** | **Done** | |
+| 13.1 | Choose the tuning method | Done | Picked a random search with the same effort for every method. |
+| 13.2 | Write the tuning script | Done | Wrote a script that tries 15 settings for each method on 4 days. |
+| 13.3 | Run it and set the values | Done | Ran 180 searches and used the best settings. |
+| 13.4 | Write down the decisions | Done | Recorded the method, the chosen values and the weaknesses. |
+| 14 | SR and MBF | Next | |
 | 15 | API and simple interface | To do | |
 | 16 | Modular diagram, report and viva preparation | To do | |
 

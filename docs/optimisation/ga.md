@@ -11,7 +11,7 @@ The decisions from step 11. The code is in `scripts/optimisation/ga.py`.
 | Survivors | The best 2 plans are kept, 48 are new |
 | Stop | After 100 generations, about 5,000 plans |
 
-Order crossover and these mutations keep every area exactly once per evening, so no plan needs repair. The numbers are starting values, to be tuned in step 13.
+Order crossover and these mutations keep every area exactly once per evening, so no plan needs repair. These are the starting values. The tuned values are in `tuning.md`.
 
 The GA searches on 300 possible weeks to stay fast. The result is then scored on 1,000 new weeks.
 
