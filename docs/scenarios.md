@@ -20,18 +20,18 @@ The decisions and results from step 7. The code is in `scripts/scenarios.py` and
 
 ## Check against reality
 
-The method was chosen on the settings year and checked once on the final year. The rule set beforehand was 70% to 90% of days inside the 80% range.
+The method was chosen on the settings year and then checked on the final year. The rule set beforehand was 70% to 90% of days inside the 80% range.
 
 | | Settings year | Final year | Ideal |
 |---|---|---|---|
 | Planning days | 187 | 189 | |
-| Expected shortage | 332 MW | 296 MW | same as real |
+| Expected shortage | 331 MW | 296 MW | same as real |
 | Real shortage | 287 MW | 279 MW | |
-| **Inside the 80% range** | 78% | **71%** | 80% |
+| **Inside the 80% range** | 79% | **71%** | 80% |
 | Milder than the range | 14% | 16% | 10% |
 | Worse than the range | 7% | 13% | 10% |
 
-It passed narrowly, and the method was not changed afterwards. Run `uv run python -m scripts.evaluate_scenarios` to repeat it.
+It passed narrowly, and the method was not changed afterwards. The check was repeated after the code was simplified, with the same result on the final year. Run `uv run python -m scripts.evaluate_scenarios` to repeat it.
 
 ## Weaknesses
 

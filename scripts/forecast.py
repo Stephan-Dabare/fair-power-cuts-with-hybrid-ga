@@ -11,7 +11,7 @@ EVENINGS_AHEAD = range(1, 6)
 
 LEARN = slice("2018-01-01", "2023-06-17")
 CHOOSE = slice("2023-06-18", "2024-06-17")
-TEST = slice("2024-06-18", "2025-06-17")  # used once, at the end
+TEST = slice("2024-06-18", "2025-06-17")  # never used to choose settings
 
 EID_AL_FITR = pd.to_datetime([
     "2018-06-16", "2019-06-05", "2020-05-25", "2021-05-14",

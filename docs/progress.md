@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 ## Steps
 
@@ -25,19 +25,19 @@ Last updated: 2026-12-23
 | 4.2.5 | Evening shortages | Done | Measured how often shortages happen between 17:00 and 22:00, and how large they are. |
 | 4.3 | Agree the cleaning rules | Done | Agreed the rules in three parts and wrote them in `docs/cleaning_rules.md`. |
 | 4.3.1 | Which data to use | Done | Chose the years for demand and for shortages, and kept the 17:00 to 22:00 planning window. |
-| 4.3.2 | Wrong and repeated values | Done | Set three checks for wrong values and a rule for repeated hours. |
+| 4.3.2 | Wrong and repeated values | Done | Set two checks for wrong values and a rule for repeated hours. |
 | 4.3.3 | Missing hours | Done | Compared two ways of filling gaps and chose a straight line for gaps of up to 3 hours. |
 | 4.4 | Write the cleaning code | Done | Turned the agreed rules into code in `scripts/cleaning.py`. |
 | 4.4.1 | Load the data and choose the rows | Done | Kept the hourly rows from 2018, without the blackout day: 65,287 rows. |
-| 4.4.2 | Wrong and repeated values | Done | Removed 108 wrong rows and 164 extra copies of repeated hours. |
-| 4.4.3 | Fill short gaps and save | Done | Filled 248 missing hours, marked them, and saved the clean data. |
-| 4.4.4 | Test the cleaning rules | Done | Wrote 7 tests with pytest, covering every cleaning rule. |
+| 4.4.2 | Wrong and repeated values | Done | Removed 98 wrong rows and 164 extra copies of repeated hours. |
+| 4.4.3 | Fill short gaps and save | Done | Filled 274 missing hours, marked them, and saved the clean data. |
+| 4.4.4 | Test the cleaning rules | Done | Wrote 6 tests with pytest, covering every cleaning rule. |
 | **5** | **ML demand forecast** | **Done** | |
 | 5.1 | What to predict and how to test | Done | Chose hourly demand from 17:00 to 22:00 for the next 5 evenings, and split the data by time. |
 | 5.2 | Simple baselines | Done | Measured three simple methods that the model has to beat. |
-| 5.3 | Model inputs | Done | Tested groups of inputs and kept the ones that helped: recent demand, calendar, Eid and Ramadan. |
+| 5.3 | Model inputs | Done | Tested groups of inputs and kept the ones that helped: recent demand, calendar and Eid. |
 | 5.4 | Train the model | Done | Compared three types of model and chose gradient boosting. |
-| 5.5 | Final test | Done | Tested once on a year the model had not learned from: 5.9% error against 8.0% for the best simple method. Saved the errors for the simulation. |
+| 5.5 | Final test | Done | Tested on a year the model had not learned from: 5.9% error against 8.0% for the best simple method. Saved the errors for the simulation. |
 | **6** | **60 areas** | **Done** | |
 | 6.1 | Area choices | Done | Chose the total share, sizes, essential areas and evening pattern. |
 | 6.2 | Create the areas | Done | Wrote a script that creates the same 60 areas every time. |
@@ -46,13 +46,14 @@ Last updated: 2026-12-23
 | **7** | **Stochastic scenarios** | **Done** | |
 | 7.1 | Scenario method | Done | Chose how to build possible weeks from the forecast and similar past weeks. |
 | 7.2 | Create the scenarios | Done | Wrote a script that makes many possible weeks of demand and shortages. |
-| 7.3 | Test and check the scenarios | Done | Added 8 tests and checked once on the final year: 71% inside the 80% range, a narrow pass. |
+| 7.3 | Test and check the scenarios | Done | Added 7 tests and checked on the final year: 71% inside the 80% range, a narrow pass. |
 | 7.4 | Write down the decisions | Done | Recorded the choices, the result and the weaknesses. |
 | **8** | **Chromosome and constraints** | **Done** | |
 | 8.1 | Design the chromosome | Done | Chose ordered lists with dividers, one-hour cuts and at most one cut per area each evening. |
 | 8.2 | Read and apply a plan | Done | Wrote a script that applies one plan to many possible weeks. |
 | 8.3 | Test the plans | Done | Added 6 tests, including a comparison with a step-by-step operator. |
 | 8.4 | Write down the decisions | Done | Recorded the design, the constraints and the weaknesses. |
+| 8.5 | Review and simplify the code | Done | Removed cleaning rules, an input and rare-case checks that did not improve the results. |
 | 9 | Fitness function | Next | |
 | 10 | Simple rules | To do | |
 | 11 | Plain GA | To do | |

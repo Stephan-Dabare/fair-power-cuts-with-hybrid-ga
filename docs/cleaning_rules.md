@@ -1,6 +1,6 @@
 # Cleaning rules
 
-The rules agreed in step 4.3, based on `docs/data_findings.md`. The raw file is never changed.
+The rules agreed in step 4.3 and simplified in step 8.5, based on `docs/data_findings.md`. The raw file is never changed.
 
 ## 1. Which data to use
 
@@ -18,17 +18,20 @@ Apply these in order:
 
 1. **Limits:** remove a row if demand or generation is outside 2,500 to 18,000 MW, or load shedding is outside 0 to 5,000 MW.
 2. **Balance:** remove a row if demand differs from generation plus load shedding by more than 5%.
-3. **Repeated hours:** keep the copy whose demand is closest to the average of the hours before and after.
-4. **Neighbours:** remove a row if demand differs by more than 25% from the average of the hours before and after.
+3. **Repeated hours:** keep the first copy that is left.
 
 Wrong values are removed, not repaired, because repairing means guessing which number was wrong. The checks remove under 0.2% of the rows.
 
+The first version picked the closest copy of a repeated hour, and removed sudden jumps. That was dropped because it changed only 78 hours and did not improve the forecast. The cost: 12 hours from 2018 to 2021 now differ by more than 25%.
+
 ## 3. Missing hours
 
-1. Fill gaps of up to 3 hours with a straight line between the neighbouring hours.
-2. Leave longer gaps empty. There are 11, all in 2018 and 2019.
+1. Fill up to 3 missing hours in a row with a straight line between the neighbouring hours.
+2. In a longer gap, fill only the first 3 hours and leave the rest empty. There are 11 such gaps in 2018 and 2019, plus the blackout day.
 3. Fill demand, generation and load shedding the same way, and mark every filled hour.
 4. Score the forecast on real hours only, because filling a gap uses the hour after it.
+
+The clean data has 65,389 hours: 274 are filled and 90 are empty.
 
 Average demand error when known hours were hidden and then filled:
 
@@ -41,9 +44,9 @@ Average demand error when known hours were hidden and then filled:
 
 ## Limitations
 
-- Load shedding is harder to fill than demand. Across all hours of the day, the average error during a shortage is about 64 MW, against an average shortage of 486 MW.
+- Load shedding is harder to fill than demand. Across all hours of the day, the average error during a shortage is about 64 MW, against an average shortage of 494 MW.
 - The limits suit this dataset and period only.
-- A real sudden drop in demand, such as during a storm, could be removed by mistake.
+- A wrong value that passes both checks stays in the data.
 - Average shortages are larger around midnight than in the evening. The planning window is a deliberate choice.
 - The shortage history covers less than three years, and shortages were falling by 2025.
 - Whole-grid blackouts are out of scope.
