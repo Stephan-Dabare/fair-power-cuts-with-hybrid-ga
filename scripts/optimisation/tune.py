@@ -39,28 +39,30 @@ def choose_settings():
     return {"Plain GA": plain, "Hybrid GA": hybrid, "Local search": search}
 
 
-def choose_days(weeks):
-    """Planning days spread over the settings year. The final year is never used for tuning."""
-    days = weeks.loc[CHOOSE].index
-    return days[np.linspace(0, len(days) - 1, DAYS + 2).astype(int)[1:-1]]
+def choose_days(weeks, year, count):
+    """Planning days spread evenly over one year."""
+    days = weeks.loc[year].index
+    return days[np.linspace(0, len(days) - 1, count + 2).astype(int)[1:-1]]
 
 
-def run_once(method, settings, day):
+def run_once(method, settings, day, seed=0):
     """Search on 300 possible weeks, then return the fitness on 1,000 new weeks."""
     areas = make_areas()
     weeks = load_weeks()
     demand, shortage = make_scenarios(weeks, day, count=300)
     fitness = make_fitness(areas, demand, shortage)
     smart = smart_rota(areas, demand, shortage)
-    if method == "Local search":
-        plan = run_local_search(fitness, smart, settings)
+    if method == "Smart rota":
+        plan = smart
+    elif method == "Local search":
+        plan = run_local_search(fitness, smart, settings, seed)
     else:
-        plan = run_ga(fitness, [simple_rota(), protected_rota(areas), smart], settings)[0]
+        plan = run_ga(fitness, [simple_rota(), protected_rota(areas), smart], settings, seed)[0]
     return make_fitness(areas, *make_scenarios(weeks, day, count=1000, seed=1))(plan)
 
 
 if __name__ == "__main__":
-    days = choose_days(load_weeks())
+    days = choose_days(load_weeks(), CHOOSE, DAYS)  # the final year is never used for tuning
     print("Planning days:", *days.strftime("%d %b %Y"), sep="  ")
 
     jobs = [
