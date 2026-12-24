@@ -43,8 +43,12 @@ Last updated: 2026-12-23
 | 6.2 | Create the areas | Done | Wrote a script that creates the same 60 areas every time. |
 | 6.3 | Test the areas | Done | Added 4 tests that check the areas follow my rules. |
 | 6.4 | Write down the reasons | Done | Recorded the choices, a size check and the weaknesses. |
-| 7 | Stochastic scenarios | Next | |
-| 8 | Chromosome and constraints | To do | |
+| **7** | **Stochastic scenarios** | **Done** | |
+| 7.1 | Scenario method | Done | Chose how to build possible weeks from the forecast and similar past weeks. |
+| 7.2 | Create the scenarios | Done | Wrote a script that makes many possible weeks of demand and shortages. |
+| 7.3 | Test and check the scenarios | Done | Added 8 tests and checked once on the final year: 71% inside the 80% range, a narrow pass. |
+| 7.4 | Write down the decisions | Done | Recorded the choices, the result and the weaknesses. |
+| 8 | Chromosome and constraints | Next | |
 | 9 | Fitness function | To do | |
 | 10 | Simple rules | To do | |
 | 11 | Plain GA | To do | |
