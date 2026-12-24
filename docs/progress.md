@@ -65,8 +65,12 @@ Last updated: 2026-12-24
 | 10.2 | Write the rules | Done | Wrote a script that makes the three plans and compares them. |
 | 10.3 | Test the rules | Done | Added 5 tests that check the plans are legal and follow their rule. |
 | 10.4 | Write down the decisions | Done | Recorded the rules, the results and the weaknesses. |
-| 11 | Plain GA | Next | |
-| 12 | Hybrid GA | To do | |
+| **11** | **Plain GA** | **Done** | |
+| 11.1 | Choose the GA design | Done | Picked the operators from the lectures and starting settings. |
+| 11.2 | Write the plain GA | Done | Wrote a GA that improves the simple rules. |
+| 11.3 | Test the plain GA | Done | Added 6 tests, including the crossover example from the lecture. |
+| 11.4 | Write down the decisions | Done | Recorded the design, the results and the weaknesses. |
+| 12 | Hybrid GA | Next | |
 | 13 | Parameter tuning | To do | |
 | 14 | SR and MBF | To do | |
 | 15 | API and simple interface | To do | |
