@@ -63,3 +63,13 @@ def test_a_mild_day_still_gets_a_score():
 
 def test_cost_cut_is_in_percent_of_the_smart_rota():
     assert cost_cut(1 / (1 + 0.30), 1 / (1 + 0.40)) == pytest.approx(25)
+
+
+def test_the_fitness_uses_the_given_weights():
+    weeks = possible_weeks(0.05, 0.12)
+    same_every_evening = np.tile(simple_rota()[0], (EVENINGS, 1))
+    fitness = make_fitness(SAME_SIZE, *weeks, weights=(0, 1, 0))  # essential hours only
+    hours, rota_hours = [
+        measure(plan, SAME_SIZE, *weeks)[1] for plan in (same_every_evening, simple_rota())
+    ]
+    assert fitness(same_every_evening) == pytest.approx(1 / (1 + hours / rota_hours))

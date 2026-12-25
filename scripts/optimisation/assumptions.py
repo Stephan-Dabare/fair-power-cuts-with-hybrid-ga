@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 import pandas as pd
 
 from scripts.forecasting.forecast import TEST
-from scripts.optimisation.fitness import cost_cut, make_fitness
+from scripts.optimisation.fitness import WEIGHTS, cost_cut, make_fitness
 from scripts.optimisation.hybrid import make_plans
 from scripts.optimisation.tune import choose_days
 from scripts.simulation.areas import make_areas
@@ -13,23 +13,22 @@ from scripts.simulation.scenarios import load_weeks, make_scenarios
 
 DAYS = 10
 RUNS = 3
-AGREED = {"weights": (0.5, 0.3, 0.2), "essential_areas": 9, "area_seed": 0}
-CASES = {
-    "Agreed choices": AGREED,
-    "Equal weights": AGREED | {"weights": (1 / 3, 1 / 3, 1 / 3)},
-    "Grid safety first (70/20/10)": AGREED | {"weights": (0.7, 0.2, 0.1)},
-    "Essential first (30/50/20)": AGREED | {"weights": (0.3, 0.5, 0.2)},
-    "Fairness first (30/20/50)": AGREED | {"weights": (0.3, 0.2, 0.5)},
-    "6 essential areas": AGREED | {"essential_areas": 6},
-    "12 essential areas": AGREED | {"essential_areas": 12},
-    "Other area sizes": AGREED | {"area_seed": 1},
+AGREED_AREAS = make_areas()
+CASES = {  # name: (areas, weights)
+    "Agreed choices": (AGREED_AREAS, WEIGHTS),
+    "Equal weights": (AGREED_AREAS, (1 / 3, 1 / 3, 1 / 3)),
+    "Grid safety first (70/20/10)": (AGREED_AREAS, (0.7, 0.2, 0.1)),
+    "Essential first (30/50/20)": (AGREED_AREAS, (0.3, 0.5, 0.2)),
+    "Fairness first (30/20/50)": (AGREED_AREAS, (0.3, 0.2, 0.5)),
+    "6 essential areas": (make_areas(essential_areas=6), WEIGHTS),
+    "12 essential areas": (make_areas(essential_areas=12), WEIGHTS),
+    "Other area sizes": (make_areas(seed=1), WEIGHTS),
 }
 
 
 def run_case(case, day, seed):
     """Return the cost cut of the hybrid GA and of the local search, on 1,000 new weeks."""
-    weights, essential_areas, area_seed = CASES[case].values()
-    areas = make_areas(essential_areas, area_seed)
+    areas, weights = CASES[case]
     weeks = load_weeks()
     plans = make_plans(areas, *make_scenarios(weeks, day, count=300), weights, seed)
 
