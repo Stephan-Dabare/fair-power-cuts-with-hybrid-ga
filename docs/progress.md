@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 ## Steps
 
@@ -87,6 +87,7 @@ Last updated: 2026-12-24
 | 14.4 | Do three extra checks | Done | Checked real weeks, other weights and areas, and tiny problems. |
 | 14.5 | Write down the results | Done | Recorded the SR, the MBF, the checks and the weaknesses. |
 | 14.6 | Simplify the code | Done | Removed repeated code and checks that did nothing. The results stayed the same. |
+| 14.7 | Rename the code folder | Done | Renamed `scripts` to `app`, ready for the API. |
 | 15 | API and simple interface | Next | |
 | 16 | Modular diagram, report and viva preparation | To do | |
 
