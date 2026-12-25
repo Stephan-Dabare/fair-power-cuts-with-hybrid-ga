@@ -1,16 +1,12 @@
-"""Check the cost cut by hand, and that every case changes only what its name says."""
+"""Check that every case changes only what its name says."""
 
 import numpy as np
 import pytest
 
-from scripts.optimisation.assumptions import AGREED, CASES, cost_cut
+from scripts.optimisation.assumptions import AGREED, CASES
 from scripts.optimisation.fitness import WEIGHTS, make_fitness, measure, simple_rota
 from scripts.optimisation.rules import protected_rota
 from scripts.simulation.areas import make_areas
-
-
-def test_cost_cut_is_in_percent_of_the_smart_rota():
-    assert cost_cut(1 / (1 + 0.30), 1 / (1 + 0.40)) == pytest.approx(25)
 
 
 def test_every_case_changes_one_choice():

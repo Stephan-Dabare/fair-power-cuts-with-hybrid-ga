@@ -3,29 +3,21 @@
 import pandas as pd
 import pytest
 
-from scripts.optimisation.final_test import is_success, summarise
-
-
-def test_success_means_at_least_10_percent_lower_cost():
-    smart = 1 / (1 + 0.50)  # cost 0.50, so a success needs a cost of 0.45 or less
-    assert is_success(1 / (1 + 0.44), smart)
-    assert not is_success(1 / (1 + 0.46), smart)
+from scripts.optimisation.final_test import METHODS, summarise
 
 
 def test_mbf_and_sr_match_a_calculation_by_hand():
     results = pd.DataFrame(
         [
-            ("Smart rota", 1, 0.50),
-            ("Hybrid GA", 1, 0.60),  # success
-            ("Hybrid GA", 1, 0.51),  # not enough
-            ("Smart rota", 2, 0.60),
-            ("Hybrid GA", 2, 0.70),  # success
-            ("Hybrid GA", 2, 0.72),  # success
+            (1, 0.50, 0.50, 0.60, 0.53),  # a success needs a cost of 0.90 or less
+            (1, 0.50, 0.50, 0.51, 0.52),
+            (2, 0.60, 0.60, 0.70, 0.70),
+            (2, 0.60, 0.60, 0.72, 0.50),
         ],
-        columns=["method", "day", "fitness"],
+        columns=["day", *METHODS],
     )
-    overall, by_day, success_by_day = summarise(results)
-    assert overall.loc["Hybrid GA", "MBF"] == pytest.approx((0.60 + 0.51 + 0.70 + 0.72) / 4)
-    assert overall.loc["Hybrid GA", "SR %"] == 75
-    assert success_by_day["Hybrid GA"].tolist() == [50, 100]
-    assert by_day.loc[2, "Smart rota"] == 0.60
+    mbf, sr = summarise(results)
+    assert mbf["Hybrid GA"].tolist() == pytest.approx([(0.60 + 0.51) / 2, (0.70 + 0.72) / 2])
+    assert sr["Hybrid GA"].tolist() == [50, 100]
+    assert sr["Local search"].tolist() == [50, 50]
+    assert sr["Plain GA"].tolist() == [0, 0]

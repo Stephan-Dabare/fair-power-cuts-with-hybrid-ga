@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from scripts.optimisation.fitness import make_fitness, measure, simple_rota
+from scripts.optimisation.fitness import cost_cut, make_fitness, measure, simple_rota
 from scripts.optimisation.plans import EVENINGS, HOURS, ITEMS, split_into_hours
 from scripts.simulation.areas import make_areas
 
@@ -59,3 +59,7 @@ def test_a_mild_day_still_gets_a_score():
     fitness = make_fitness(SAME_SIZE, *possible_weeks(0.05))  # the simple rota covers everything
     same_every_evening = np.tile(simple_rota()[0], (EVENINGS, 1))
     assert 0 < fitness(same_every_evening) < fitness(simple_rota()) < 1
+
+
+def test_cost_cut_is_in_percent_of_the_smart_rota():
+    assert cost_cut(1 / (1 + 0.30), 1 / (1 + 0.40)) == pytest.approx(25)

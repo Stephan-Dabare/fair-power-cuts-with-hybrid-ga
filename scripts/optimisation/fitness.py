@@ -44,6 +44,11 @@ def make_fitness(areas, demand, shortage, weights=WEIGHTS):
     return fitness
 
 
+def cost_cut(fitness, smart):
+    """How much lower the cost is than the cost of the smart rota, in percent."""
+    return 100 * (1 - (1 / fitness - 1) / (1 / smart - 1))
+
+
 def compare(plans, areas, demand, shortage):
     """A table with one column for each plan: the three objectives and the fitness."""
     fitness = make_fitness(areas, demand, shortage)

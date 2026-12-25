@@ -45,19 +45,17 @@ def choose_days(weeks, year, count):
     return days[np.linspace(0, len(days) - 1, count + 2).astype(int)[1:-1]]
 
 
-def run_once(method, settings, day, seed=0):
+def run_once(method, settings, day):
     """Search on 300 possible weeks, then return the fitness on 1,000 new weeks."""
     areas = make_areas()
     weeks = load_weeks()
     demand, shortage = make_scenarios(weeks, day, count=300)
     fitness = make_fitness(areas, demand, shortage)
     rules = make_rules(areas, demand, shortage)
-    if method == "Smart rota":
-        plan = rules["Smart rota"]
-    elif method == "Local search":
-        plan = run_local_search(fitness, rules["Smart rota"], settings, seed)
+    if method == "Local search":
+        plan = run_local_search(fitness, rules["Smart rota"], settings)
     else:
-        plan = run_ga(fitness, list(rules.values()), settings, seed)[0]
+        plan = run_ga(fitness, list(rules.values()), settings)[0]
     return make_fitness(areas, *make_scenarios(weeks, day, count=1000, seed=1))(plan)
 
 

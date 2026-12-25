@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 import pandas as pd
 
 from scripts.forecasting.forecast import TEST
-from scripts.optimisation.fitness import make_fitness
+from scripts.optimisation.fitness import cost_cut, make_fitness
 from scripts.optimisation.hybrid import make_plans
 from scripts.optimisation.tune import choose_days
 from scripts.simulation.areas import make_areas
@@ -24,11 +24,6 @@ CASES = {
     "12 essential areas": AGREED | {"essential_areas": 12},
     "Other area sizes": AGREED | {"area_seed": 1},
 }
-
-
-def cost_cut(fitness, smart):
-    """How much lower the cost is than the cost of the smart rota, in percent."""
-    return 100 * (1 - (1 / fitness - 1) / (1 / smart - 1))
 
 
 def run_case(case, day, seed):
