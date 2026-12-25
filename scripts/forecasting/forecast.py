@@ -27,16 +27,20 @@ INPUTS = [
 ]
 
 
-def load_evenings(path=CLEAN_FILE):
+def read_evening_hours():
+    """Read the clean data from 17:00 to 22:00, and add the evening and the hour as columns."""
+    hourly = pd.read_csv(CLEAN_FILE, parse_dates=["datetime"])
+    hourly["evening"] = hourly["datetime"].dt.normalize()
+    hourly["hour"] = hourly["datetime"].dt.hour
+    return hourly[hourly["hour"].isin(EVENING_HOURS)]
+
+
+def load_evenings():
     """Return demand with one row per evening and one column per hour.
 
     The second table is the same, but blank where the value was filled and not measured.
     """
-    hourly = pd.read_csv(path, parse_dates=["datetime"])
-    hourly["evening"] = hourly["datetime"].dt.normalize()
-    hourly["hour"] = hourly["datetime"].dt.hour
-    evenings = hourly[hourly["hour"].isin(EVENING_HOURS)]
-
+    evenings = read_evening_hours()
     demand = evenings.pivot(index="evening", columns="hour", values="demand_mw")
     filled = evenings.pivot(index="evening", columns="hour", values="filled")
     return demand, demand.mask(filled)

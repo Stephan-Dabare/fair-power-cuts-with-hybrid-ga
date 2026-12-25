@@ -3,23 +3,20 @@
 import numpy as np
 import pandas as pd
 
-from scripts.forecasting.cleaning import CLEAN_FILE
 from scripts.forecasting.evaluate_forecast import ERRORS_FILE
-from scripts.forecasting.forecast import EVENING_HOURS, EVENINGS_AHEAD
+from scripts.forecasting.forecast import EVENING_HOURS, EVENINGS_AHEAD, read_evening_hours
 
 FIRST_SHORTAGE_DAY = "2022-07-19"  # shortages are barely recorded before this
 SHORT_HOURS = 3                    # plan only after an evening with this many short hours
 SIMILAR_WEEKS = 60
 
 
-def load_shortages(path=CLEAN_FILE):
-    """Return the shortage as a share of demand, with one row per evening and one column per hour."""
-    hourly = pd.read_csv(path, parse_dates=["datetime"])
-    hourly["evening"] = hourly["datetime"].dt.normalize()
-    hourly["hour"] = hourly["datetime"].dt.hour
-    hourly["shortage_share"] = hourly["load_shedding"] / hourly["demand_mw"]
-    evenings = hourly[hourly["hour"].isin(EVENING_HOURS) & (hourly["evening"] >= FIRST_SHORTAGE_DAY)]
-    return evenings.pivot(index="evening", columns="hour", values="shortage_share")
+def load_shortages():
+    """The shortage as a share of demand, with one row per evening and one column per hour."""
+    evenings = read_evening_hours()
+    evenings["shortage_share"] = evenings["load_shedding"] / evenings["demand_mw"]
+    shortages = evenings.pivot(index="evening", columns="hour", values="shortage_share")
+    return shortages.loc[FIRST_SHORTAGE_DAY:]
 
 
 def make_weeks(errors, shortages):
