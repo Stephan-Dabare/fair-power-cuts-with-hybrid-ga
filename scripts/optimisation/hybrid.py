@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from scripts.optimisation.fitness import OBJECTIVES, WEIGHTS, make_fitness, measure
+from scripts.optimisation.fitness import WEIGHTS, compare, make_fitness
 from scripts.optimisation.ga import PLANS, Settings, improve, run_ga
 from scripts.optimisation.rules import make_rules
 from scripts.simulation.areas import make_areas
@@ -43,10 +43,4 @@ if __name__ == "__main__":
 
     # Compare on new possible weeks that no plan was built from.
     demand, shortage = make_scenarios(weeks, day, count=1000, seed=1)
-    fitness = make_fitness(areas, demand, shortage)
-    table = pd.DataFrame(
-        {name: measure(plan, areas, demand, shortage) for name, plan in plans.items()},
-        index=OBJECTIVES,
-    )
-    table.loc["Fitness"] = [fitness(plan) for plan in plans.values()]
-    print(table.round(3).to_string())
+    print(compare(plans, areas, demand, shortage).round(3).to_string())

@@ -44,15 +44,19 @@ def make_fitness(areas, demand, shortage, weights=WEIGHTS):
     return fitness
 
 
-if __name__ == "__main__":
-    areas = make_areas()
-    demand, shortage = make_scenarios(load_weeks(), pd.Timestamp("2024-05-02"), count=1000)
+def compare(plans, areas, demand, shortage):
+    """A table with one column for each plan: the three objectives and the fitness."""
     fitness = make_fitness(areas, demand, shortage)
-
-    plans = {"Random plan": random_plan(np.random.default_rng(0)), "Simple rota": simple_rota()}
     table = pd.DataFrame(
         {name: measure(plan, areas, demand, shortage) for name, plan in plans.items()},
         index=OBJECTIVES,
     )
     table.loc["Fitness"] = [fitness(plan) for plan in plans.values()]
-    print(table.round(2).to_string())
+    return table
+
+
+if __name__ == "__main__":
+    areas = make_areas()
+    demand, shortage = make_scenarios(load_weeks(), pd.Timestamp("2024-05-02"), count=1000)
+    plans = {"Random plan": random_plan(np.random.default_rng(0)), "Simple rota": simple_rota()}
+    print(compare(plans, areas, demand, shortage).round(2).to_string())

@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from scripts.optimisation.fitness import OBJECTIVES, make_fitness, measure, simple_rota
+from scripts.optimisation.fitness import compare, simple_rota
 from scripts.optimisation.plans import EVENINGS, HOURS, split_into_hours
 from scripts.simulation.areas import AREAS, make_areas
 from scripts.simulation.scenarios import load_weeks, make_scenarios
@@ -58,12 +58,5 @@ def make_rules(areas, demand, shortage):
 if __name__ == "__main__":
     areas = make_areas()
     demand, shortage = make_scenarios(load_weeks(), pd.Timestamp("2024-05-02"), count=1000)
-    fitness = make_fitness(areas, demand, shortage)
-
     plans = make_rules(areas, demand, shortage)
-    table = pd.DataFrame(
-        {name: measure(plan, areas, demand, shortage) for name, plan in plans.items()},
-        index=OBJECTIVES,
-    )
-    table.loc["Fitness"] = [fitness(plan) for plan in plans.values()]
-    print(table.round(2).to_string())
+    print(compare(plans, areas, demand, shortage).round(2).to_string())

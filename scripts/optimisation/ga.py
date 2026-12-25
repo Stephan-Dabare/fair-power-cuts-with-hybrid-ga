@@ -5,7 +5,7 @@ from typing import NamedTuple
 import numpy as np
 import pandas as pd
 
-from scripts.optimisation.fitness import OBJECTIVES, make_fitness, measure
+from scripts.optimisation.fitness import compare, make_fitness
 from scripts.optimisation.plans import random_plan
 from scripts.optimisation.rules import make_rules
 from scripts.simulation.areas import make_areas
@@ -112,12 +112,6 @@ if __name__ == "__main__":
 
     # Compare on new possible weeks that neither plan was built from.
     demand, shortage = make_scenarios(weeks, day, count=1000, seed=1)
-    fitness = make_fitness(areas, demand, shortage)
     plans = {"Smart rota": rules["Smart rota"], "Plain GA": best}
-    table = pd.DataFrame(
-        {name: measure(plan, areas, demand, shortage) for name, plan in plans.items()},
-        index=OBJECTIVES,
-    )
-    table.loc["Fitness"] = [fitness(plan) for plan in plans.values()]
     print("\nOn 1,000 new possible weeks:")
-    print(table.round(3).to_string())
+    print(compare(plans, areas, demand, shortage).round(3).to_string())
