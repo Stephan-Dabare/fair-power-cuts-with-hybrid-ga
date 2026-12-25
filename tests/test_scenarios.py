@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from scripts.forecasting.forecast import EVENING_HOURS, EVENINGS_AHEAD
-from scripts.simulation.scenarios import SIMILAR_WEEKS, make_scenarios, make_weeks, similar_weeks
+from app.forecasting.forecast import EVENING_HOURS, EVENINGS_AHEAD
+from app.simulation.scenarios import SIMILAR_WEEKS, make_scenarios, make_weeks, similar_weeks
 
 EVENINGS = pd.date_range("2023-01-01", periods=100, name="evening")
 HOURS = pd.Index(EVENING_HOURS, name="hour")

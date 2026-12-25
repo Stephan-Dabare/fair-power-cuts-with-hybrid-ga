@@ -2,8 +2,8 @@
 
 import pandas as pd
 
-from scripts.forecasting.forecast import CHOOSE, TEST
-from scripts.optimisation.tune import COUNT, choose_days, choose_settings
+from app.forecasting.forecast import CHOOSE, TEST
+from app.optimisation.tune import COUNT, choose_days, choose_settings
 
 
 def test_every_method_gets_the_same_number_of_different_settings():

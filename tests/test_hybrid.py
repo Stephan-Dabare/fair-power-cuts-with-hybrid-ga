@@ -3,9 +3,9 @@
 import numpy as np
 import pytest
 
-from scripts.optimisation.ga import Settings, improve, run_ga
-from scripts.optimisation.hybrid import HYBRID, PLAIN, run_local_search
-from scripts.optimisation.plans import ITEMS, random_plan
+from app.optimisation.ga import Settings, improve, run_ga
+from app.optimisation.hybrid import HYBRID, PLAIN, run_local_search
+from app.optimisation.plans import ITEMS, random_plan
 
 
 def in_number_order(plan):

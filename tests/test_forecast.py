@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from scripts.forecasting.forecast import (
+from app.forecasting.forecast import (
     EVENING_HOURS,
     EVENINGS_AHEAD,
     days_from_nearest,

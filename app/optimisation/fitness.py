@@ -3,9 +3,9 @@
 import numpy as np
 import pandas as pd
 
-from scripts.optimisation.plans import EVENINGS, HOURS, apply_plan, random_plan
-from scripts.simulation.areas import AREAS, make_areas
-from scripts.simulation.scenarios import load_weeks, make_scenarios
+from app.optimisation.plans import EVENINGS, HOURS, apply_plan, random_plan
+from app.simulation.areas import AREAS, make_areas
+from app.simulation.scenarios import load_weeks, make_scenarios
 
 OBJECTIVES = ["Not covered (MWh)", "Essential hours", "Unfairness"]
 WEIGHTS = np.array([0.5, 0.3, 0.2])

@@ -3,10 +3,10 @@
 import numpy as np
 import pytest
 
-from scripts.optimisation.fitness import make_fitness, simple_rota
-from scripts.optimisation.plans import EVENINGS, HOURS, ITEMS, split_into_hours
-from scripts.optimisation.rules import protected_rota, smart_rota
-from scripts.simulation.areas import make_areas
+from app.optimisation.fitness import make_fitness, simple_rota
+from app.optimisation.plans import EVENINGS, HOURS, ITEMS, split_into_hours
+from app.optimisation.rules import protected_rota, smart_rota
+from app.simulation.areas import make_areas
 
 AREAS = make_areas()
 ESSENTIAL = AREAS.index[AREAS["essential"]]

@@ -2,8 +2,8 @@
 
 import pandas as pd
 
-from scripts.forecasting.forecast import CHOOSE, TEST
-from scripts.simulation.scenarios import load_weeks, make_scenarios
+from app.forecasting.forecast import CHOOSE, TEST
+from app.simulation.scenarios import load_weeks, make_scenarios
 
 
 def compare_with_reality(weeks, year):

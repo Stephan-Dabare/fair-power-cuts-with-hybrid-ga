@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from scripts.forecasting.cleaning import fill_short_gaps, remove_wrong_values, select_rows
+from app.forecasting.cleaning import fill_short_gaps, remove_wrong_values, select_rows
 
 
 def make_rows(times, demand, generation=None):

@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from scripts.optimisation.ga import Settings, run_ga
-from scripts.optimisation.tiny import ITEMS, best_fitness, make_problem, new_plan
+from app.optimisation.ga import Settings, run_ga
+from app.optimisation.tiny import ITEMS, best_fitness, make_problem, new_plan
 
 
 def test_every_plan_is_checked():

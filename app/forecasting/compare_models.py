@@ -6,7 +6,7 @@ from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from scripts.forecasting.forecast import CHOOSE, INPUTS, LEARN, load_evenings, make_rows, new_model
+from app.forecasting.forecast import CHOOSE, INPUTS, LEARN, load_evenings, make_rows, new_model
 
 RECENT = ["ahead", "hour", "last_evening", "last_week", "last_28_evenings"]
 FESTIVALS = ["days_from_fitr", "days_from_adha"]

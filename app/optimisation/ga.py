@@ -5,11 +5,11 @@ from typing import NamedTuple
 import numpy as np
 import pandas as pd
 
-from scripts.optimisation.fitness import compare, make_fitness
-from scripts.optimisation.plans import random_plan
-from scripts.optimisation.rules import make_rules
-from scripts.simulation.areas import make_areas
-from scripts.simulation.scenarios import load_weeks, make_scenarios
+from app.optimisation.fitness import compare, make_fitness
+from app.optimisation.plans import random_plan
+from app.optimisation.rules import make_rules
+from app.simulation.areas import make_areas
+from app.simulation.scenarios import load_weeks, make_scenarios
 
 PLANS = 5000  # every method tries about this many plans
 ELITES = 2

@@ -1,6 +1,6 @@
 # Hybrid GA
 
-The decisions from step 12. The code is in `scripts/optimisation/ga.py` and `scripts/optimisation/hybrid.py`.
+The decisions from step 12. The code is in `app/optimisation/ga.py` and `app/optimisation/hybrid.py`.
 
 The hybrid GA is the plain GA with one extra step. In every generation, the best plan is improved by a local search before the children are made.
 

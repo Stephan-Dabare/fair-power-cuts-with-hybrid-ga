@@ -1,6 +1,6 @@
 # Simple rules
 
-The decisions from step 10. The code is in `scripts/optimisation/rules.py`.
+The decisions from step 10. The code is in `app/optimisation/rules.py`.
 
 The GA is only useful if it beats plans that an operator could make without it. These three rules are the comparison.
 

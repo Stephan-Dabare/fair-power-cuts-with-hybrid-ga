@@ -1,6 +1,6 @@
 # Parameter tuning
 
-The decisions from step 13. The code is in `scripts/optimisation/tune.py`, and the chosen values are in `scripts/optimisation/hybrid.py`.
+The decisions from step 13. The code is in `app/optimisation/tune.py`, and the chosen values are in `app/optimisation/hybrid.py`.
 
 ## Method
 

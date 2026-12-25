@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from scripts.optimisation import ga
-from scripts.optimisation.plans import EVENINGS, ITEMS, random_plan
+from app.optimisation import ga
+from app.optimisation.plans import EVENINGS, ITEMS, random_plan
 
 
 def is_legal(plan):

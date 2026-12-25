@@ -4,12 +4,12 @@ from concurrent.futures import ProcessPoolExecutor
 
 import pandas as pd
 
-from scripts.forecasting.forecast import TEST
-from scripts.optimisation.fitness import OBJECTIVES, WEIGHTS, measure
-from scripts.optimisation.hybrid import make_plans
-from scripts.optimisation.plans import EVENINGS, HOURS
-from scripts.simulation.areas import make_areas
-from scripts.simulation.scenarios import load_weeks, make_scenarios
+from app.forecasting.forecast import TEST
+from app.optimisation.fitness import OBJECTIVES, WEIGHTS, measure
+from app.optimisation.hybrid import make_plans
+from app.optimisation.plans import EVENINGS, HOURS
+from app.simulation.areas import make_areas
+from app.simulation.scenarios import load_weeks, make_scenarios
 
 RESULTS = "data/processed/real_weeks.csv"
 

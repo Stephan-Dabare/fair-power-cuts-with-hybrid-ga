@@ -6,13 +6,13 @@ from itertools import permutations
 import numpy as np
 import pandas as pd
 
-from scripts.forecasting.forecast import CHOOSE
-from scripts.optimisation.fitness import WEIGHTS, measure
-from scripts.optimisation.ga import improve, run_ga
-from scripts.optimisation.hybrid import HYBRID, PLAIN, SEARCH_SWAPS
-from scripts.optimisation.plans import random_plan
-from scripts.optimisation.tune import choose_days
-from scripts.simulation.scenarios import load_weeks, make_scenarios
+from app.forecasting.forecast import CHOOSE
+from app.optimisation.fitness import WEIGHTS, measure
+from app.optimisation.ga import improve, run_ga
+from app.optimisation.hybrid import HYBRID, PLAIN, SEARCH_SWAPS
+from app.optimisation.plans import random_plan
+from app.optimisation.tune import choose_days
+from app.simulation.scenarios import load_weeks, make_scenarios
 
 AREAS = 7  # 7 areas and 2 dividers in one evening of 3 hours give 181,440 different plans
 HOURS = 3

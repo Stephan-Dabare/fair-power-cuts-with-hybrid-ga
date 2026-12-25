@@ -1,6 +1,6 @@
 # Chromosome and constraints
 
-The decisions from step 8. The code is in `scripts/optimisation/plans.py`.
+The decisions from step 8. The code is in `app/optimisation/plans.py`.
 
 ## The chromosome
 

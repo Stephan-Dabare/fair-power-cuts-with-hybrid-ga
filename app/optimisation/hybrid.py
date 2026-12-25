@@ -3,11 +3,11 @@
 import numpy as np
 import pandas as pd
 
-from scripts.optimisation.fitness import WEIGHTS, compare, make_fitness
-from scripts.optimisation.ga import PLANS, Settings, improve, run_ga
-from scripts.optimisation.rules import make_rules
-from scripts.simulation.areas import make_areas
-from scripts.simulation.scenarios import load_weeks, make_scenarios
+from app.optimisation.fitness import WEIGHTS, compare, make_fitness
+from app.optimisation.ga import PLANS, Settings, improve, run_ga
+from app.optimisation.rules import make_rules
+from app.simulation.areas import make_areas
+from app.simulation.scenarios import load_weeks, make_scenarios
 
 # The best settings found by tune.py.
 PLAIN = Settings(population=10, tournament=5, crossover=0.45, mutation=0.91, swaps=0.23)

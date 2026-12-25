@@ -1,6 +1,6 @@
 # Fitness function
 
-The decisions from step 9. The code is in `scripts/optimisation/fitness.py`.
+The decisions from step 9. The code is in `app/optimisation/fitness.py`.
 
 ## The three objectives
 

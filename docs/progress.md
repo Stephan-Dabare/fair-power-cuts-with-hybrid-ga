@@ -27,7 +27,7 @@ Last updated: 2026-12-24
 | 4.3.1 | Which data to use | Done | Chose the years for demand and for shortages, and kept the 17:00 to 22:00 planning window. |
 | 4.3.2 | Wrong and repeated values | Done | Set two checks for wrong values and a rule for repeated hours. |
 | 4.3.3 | Missing hours | Done | Compared two ways of filling gaps and chose a straight line for gaps of up to 3 hours. |
-| 4.4 | Write the cleaning code | Done | Turned the agreed rules into code in `scripts/forecasting/cleaning.py`. |
+| 4.4 | Write the cleaning code | Done | Turned the agreed rules into code in `app/forecasting/cleaning.py`. |
 | 4.4.1 | Load the data and choose the rows | Done | Kept the hourly rows from 2018, without the blackout day: 65,287 rows. |
 | 4.4.2 | Wrong and repeated values | Done | Removed 98 wrong rows and 164 extra copies of repeated hours. |
 | 4.4.3 | Fill short gaps and save | Done | Filled 274 missing hours, marked them, and saved the clean data. |

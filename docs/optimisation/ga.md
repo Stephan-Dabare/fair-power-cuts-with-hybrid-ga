@@ -1,6 +1,6 @@
 # Plain GA
 
-The decisions from step 11. The code is in `scripts/optimisation/ga.py`.
+The decisions from step 11. The code is in `app/optimisation/ga.py`.
 
 | Part | Choice |
 |---|---|

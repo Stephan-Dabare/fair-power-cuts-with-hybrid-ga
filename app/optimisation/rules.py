@@ -3,10 +3,10 @@
 import numpy as np
 import pandas as pd
 
-from scripts.optimisation.fitness import compare, simple_rota
-from scripts.optimisation.plans import EVENINGS, HOURS, split_into_hours
-from scripts.simulation.areas import AREAS, make_areas
-from scripts.simulation.scenarios import load_weeks, make_scenarios
+from app.optimisation.fitness import compare, simple_rota
+from app.optimisation.plans import EVENINGS, HOURS, split_into_hours
+from app.simulation.areas import AREAS, make_areas
+from app.simulation.scenarios import load_weeks, make_scenarios
 
 BAD_WEEK = 0.95  # the smart rota prepares for a shortage that only 1 week in 20 exceeds
 

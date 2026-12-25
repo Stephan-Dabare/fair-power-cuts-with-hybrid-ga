@@ -5,13 +5,13 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 
-from scripts.forecasting.forecast import CHOOSE
-from scripts.optimisation.fitness import make_fitness
-from scripts.optimisation.ga import Settings, run_ga
-from scripts.optimisation.hybrid import run_local_search
-from scripts.optimisation.rules import make_rules
-from scripts.simulation.areas import make_areas
-from scripts.simulation.scenarios import load_weeks, make_scenarios
+from app.forecasting.forecast import CHOOSE
+from app.optimisation.fitness import make_fitness
+from app.optimisation.ga import Settings, run_ga
+from app.optimisation.hybrid import run_local_search
+from app.optimisation.rules import make_rules
+from app.simulation.areas import make_areas
+from app.simulation.scenarios import load_weeks, make_scenarios
 
 COUNT = 15  # settings for each method
 DAYS = 4

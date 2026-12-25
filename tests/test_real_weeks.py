@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from scripts.optimisation.fitness import OBJECTIVES
-from scripts.optimisation.real_weeks import real_week, summarise
+from app.optimisation.fitness import OBJECTIVES
+from app.optimisation.real_weeks import real_week, summarise
 
 
 def test_real_week_keeps_the_order_of_evenings_and_hours():

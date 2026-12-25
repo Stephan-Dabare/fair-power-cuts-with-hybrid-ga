@@ -5,12 +5,12 @@ from concurrent.futures import ProcessPoolExecutor
 import pandas as pd
 from scipy.stats import ttest_rel
 
-from scripts.forecasting.forecast import TEST
-from scripts.optimisation.fitness import cost_cut, make_fitness
-from scripts.optimisation.hybrid import make_plans
-from scripts.optimisation.tune import choose_days
-from scripts.simulation.areas import make_areas
-from scripts.simulation.scenarios import load_weeks, make_scenarios
+from app.forecasting.forecast import TEST
+from app.optimisation.fitness import cost_cut, make_fitness
+from app.optimisation.hybrid import make_plans
+from app.optimisation.tune import choose_days
+from app.simulation.areas import make_areas
+from app.simulation.scenarios import load_weeks, make_scenarios
 
 METHODS = ["Smart rota", "Plain GA", "Hybrid GA", "Local search"]
 DAYS = 10

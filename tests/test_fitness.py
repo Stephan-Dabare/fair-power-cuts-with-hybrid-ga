@@ -3,9 +3,9 @@
 import numpy as np
 import pytest
 
-from scripts.optimisation.fitness import cost_cut, make_fitness, measure, simple_rota
-from scripts.optimisation.plans import EVENINGS, HOURS, ITEMS, split_into_hours
-from scripts.simulation.areas import make_areas
+from app.optimisation.fitness import cost_cut, make_fitness, measure, simple_rota
+from app.optimisation.plans import EVENINGS, HOURS, ITEMS, split_into_hours
+from app.simulation.areas import make_areas
 
 SAME_SIZE = make_areas().assign(share=0.01)  # every area is 1% of demand
 ESSENTIAL = SAME_SIZE.index[SAME_SIZE["essential"]]

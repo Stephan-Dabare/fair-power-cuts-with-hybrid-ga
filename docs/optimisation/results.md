@@ -1,6 +1,6 @@
 # Final results
 
-The results from step 14. The code is in `scripts/optimisation/`: `final_test.py`, `real_weeks.py`, `assumptions.py` and `tiny.py`.
+The results from step 14. The code is in `app/optimisation/`: `final_test.py`, `real_weeks.py`, `assumptions.py` and `tiny.py`.
 
 The final year, June 2024 to June 2025, was not used for any tuning. The rules for each test were pushed before it ran, and nothing was tuned afterwards.
 

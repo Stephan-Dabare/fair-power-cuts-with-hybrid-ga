@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from scripts.forecasting.forecast import (
+from app.forecasting.forecast import (
     CHOOSE,
     EVENINGS_AHEAD,
     TEST,

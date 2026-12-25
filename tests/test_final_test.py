@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from scripts.optimisation.final_test import METHODS, summarise
+from app.optimisation.final_test import METHODS, summarise
 
 
 def test_mbf_and_sr_match_a_calculation_by_hand():
