@@ -29,7 +29,8 @@ def test_demand_below_the_limit_is_removed():
 
 
 def test_rows_that_do_not_add_up_are_removed():
-    rows = make_rows(hours(2), [10400, 10600], generation=10000)  # 4% and 6% out
+    rows = make_rows(hours(2), [10400, 10600], generation=9000)
+    rows["load_shedding"] = 1000  # so demand is 4% and 6% out
     assert remove_wrong_values(rows)["demand_mw"].tolist() == [10400]
 
 
