@@ -5,11 +5,11 @@ import pandas as pd
 from scripts.forecasting.cleaning import fill_short_gaps, remove_wrong_values, select_rows
 
 
-def make_rows(times, demand, generation=None, shedding=0):
+def make_rows(times, demand, generation=None):
     """Build a small table. Without generation, the three numbers always add up."""
     rows = pd.DataFrame({"datetime": pd.to_datetime(times), "demand_mw": demand})
-    rows["generation_mw"] = rows["demand_mw"] - shedding if generation is None else generation
-    rows["load_shedding"] = shedding
+    rows["generation_mw"] = rows["demand_mw"] if generation is None else generation
+    rows["load_shedding"] = 0
     return rows
 
 
@@ -23,8 +23,8 @@ def test_select_rows_keeps_only_the_agreed_rows():
     assert kept["datetime"].tolist() == [pd.Timestamp("2018-01-01 00:00")]
 
 
-def test_values_outside_the_limits_are_removed():
-    rows = make_rows(hours(4), [9000, 2000, 19000, 15000], shedding=[0, 0, 0, 6000])
+def test_demand_below_the_limit_is_removed():
+    rows = make_rows(hours(2), [9000, 2000])
     assert remove_wrong_values(rows)["demand_mw"].tolist() == [9000]
 
 

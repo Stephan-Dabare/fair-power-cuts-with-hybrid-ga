@@ -16,13 +16,15 @@ The rules agreed in step 4.3 and simplified in step 8.5, based on `docs/forecast
 
 Apply these in order:
 
-1. **Limits:** remove a row if demand or generation is outside 2,500 to 18,000 MW, or load shedding is outside 0 to 5,000 MW.
+1. **Limit:** remove a row if demand is below 2,500 MW.
 2. **Balance:** remove a row if demand differs from generation plus load shedding by more than 5%.
 3. **Repeated hours:** keep the first copy that is left.
 
 Wrong values are removed, not repaired, because repairing means guessing which number was wrong. The checks remove under 0.2% of the rows.
 
 The first version picked the closest copy of a repeated hour, and removed sudden jumps. That was dropped because it changed only 78 hours and did not improve the forecast. The cost: 12 hours from 2018 to 2021 now differ by more than 25%.
+
+It also had an upper limit for demand, and limits for generation and load shedding. Those were dropped because they never removed a row that the two checks above miss.
 
 ## 3. Missing hours
 
@@ -45,7 +47,7 @@ Average demand error when known hours were hidden and then filled:
 ## Limitations
 
 - Load shedding is harder to fill than demand. Across all hours of the day, the average error during a shortage is about 64 MW, against an average shortage of 494 MW.
-- The limits suit this dataset and period only.
+- These checks suit this dataset and period only.
 - A wrong value that passes both checks stays in the data.
 - Average shortages are larger around midnight than in the evening. The planning window is a deliberate choice.
 - The shortage history covers less than three years, and shortages were falling by 2025.

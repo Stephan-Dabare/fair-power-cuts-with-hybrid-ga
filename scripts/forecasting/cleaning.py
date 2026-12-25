@@ -11,15 +11,14 @@ COLUMNS = ["datetime", "demand_mw", "generation_mw", "load_shedding"]
 DEMAND_START = pd.Timestamp("2018-01-01")
 BLACKOUT_DAY = pd.Timestamp("2022-10-04")
 
-MIN_POWER, MAX_POWER = 2_500, 18_000  # MW, for demand and generation
-MAX_SHEDDING = 5_000  # MW
+MIN_DEMAND = 2_500  # MW
 MAX_IMBALANCE = 0.05  # demand against generation plus load shedding
 MAX_GAP = 3  # hours
 
 
-def load_raw(path=RAW_FILE):
+def load_raw():
     """Read the columns we need and put the rows in time order."""
-    return pd.read_excel(path, usecols=COLUMNS).sort_values("datetime", kind="stable")
+    return pd.read_excel(RAW_FILE, usecols=COLUMNS).sort_values("datetime", kind="stable")
 
 
 def select_rows(raw):
@@ -32,16 +31,11 @@ def select_rows(raw):
 
 
 def remove_wrong_values(rows):
-    """Remove rows outside the limits, or where the three numbers do not add up."""
-    demand, generation, shedding = rows["demand_mw"], rows["generation_mw"], rows["load_shedding"]
-    within_limits = (
-        demand.between(MIN_POWER, MAX_POWER)
-        & generation.between(MIN_POWER, MAX_POWER)
-        & shedding.between(0, MAX_SHEDDING)
-    )
-    supplied_or_cut = generation + shedding
+    """Remove rows where demand is far too low, or where the three numbers do not add up."""
+    demand = rows["demand_mw"]
+    supplied_or_cut = rows["generation_mw"] + rows["load_shedding"]
     balanced = (demand - supplied_or_cut).abs() <= MAX_IMBALANCE * supplied_or_cut
-    return rows[within_limits & balanced]
+    return rows[balanced & (demand >= MIN_DEMAND)]
 
 
 def fill_short_gaps(rows):
