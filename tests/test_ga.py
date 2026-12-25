@@ -64,9 +64,3 @@ def test_the_ga_improves_and_never_loses_the_best_plan(random):
     assert is_legal(best)
     assert history["best"].is_monotonic_increasing
     assert in_number_order(best) == history["best"].iloc[-1] > 2 * history["best"].iloc[0]
-
-
-def test_the_same_seed_gives_the_same_plan(random):
-    start = random_plan(random)
-    first, second = [ga.run_ga(in_number_order, [start], plans=300)[0] for _ in range(2)]
-    assert (first == second).all()

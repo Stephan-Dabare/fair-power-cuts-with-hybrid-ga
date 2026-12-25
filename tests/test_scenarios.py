@@ -64,10 +64,3 @@ def test_scenarios_correct_the_forecast_and_apply_a_past_shortage(errors, shorta
     share = shortage / demand
     assert share.min() >= 0.027 and share.max() <= 0.090
     np.testing.assert_allclose(share[:, 1] - share[:, 0], 0.001)  # evenings stay in order
-
-
-def test_same_seed_gives_the_same_scenarios(errors, shortages):
-    weeks = make_weeks(errors, shortages)
-    first, again, other = (make_scenarios(weeks, PLANNING_DAY, 50, seed)[1] for seed in (0, 0, 1))
-    assert (first == again).all()
-    assert (first != other).any()

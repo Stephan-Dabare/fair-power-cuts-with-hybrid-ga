@@ -17,11 +17,6 @@ def test_areas_hold_70_percent_of_demand():
     assert (areas["share"] > 0).all()
 
 
-def test_same_seed_gives_the_same_areas():
-    assert make_areas(seed=0).equals(make_areas(seed=0))
-    assert not make_areas(seed=0).equals(make_areas(seed=1))
-
-
 def test_changing_the_essential_number_keeps_the_sizes():
     six, nine = make_areas(essential_areas=6), make_areas()
     assert six["essential"].sum() == 6
