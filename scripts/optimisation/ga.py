@@ -5,9 +5,9 @@ from typing import NamedTuple
 import numpy as np
 import pandas as pd
 
-from scripts.optimisation.fitness import OBJECTIVES, make_fitness, measure, simple_rota
+from scripts.optimisation.fitness import OBJECTIVES, make_fitness, measure
 from scripts.optimisation.plans import random_plan
-from scripts.optimisation.rules import protected_rota, smart_rota
+from scripts.optimisation.rules import make_rules
 from scripts.simulation.areas import make_areas
 from scripts.simulation.scenarios import load_weeks, make_scenarios
 
@@ -105,15 +105,15 @@ if __name__ == "__main__":
     weeks = load_weeks()
     day = pd.Timestamp("2024-05-02")
     demand, shortage = make_scenarios(weeks, day, count=300)
-    rules = [simple_rota(), protected_rota(areas), smart_rota(areas, demand, shortage)]
-    best, history = run_ga(make_fitness(areas, demand, shortage), rules)
+    rules = make_rules(areas, demand, shortage)
+    best, history = run_ga(make_fitness(areas, demand, shortage), list(rules.values()))
     print("Fitness by generation:")
     print(history.iloc[::20].round(3).to_string())
 
     # Compare on new possible weeks that neither plan was built from.
     demand, shortage = make_scenarios(weeks, day, count=1000, seed=1)
     fitness = make_fitness(areas, demand, shortage)
-    plans = {"Smart rota": rules[2], "Plain GA": best}
+    plans = {"Smart rota": rules["Smart rota"], "Plain GA": best}
     table = pd.DataFrame(
         {name: measure(plan, areas, demand, shortage) for name, plan in plans.items()},
         index=OBJECTIVES,

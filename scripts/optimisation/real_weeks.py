@@ -5,11 +5,9 @@ from concurrent.futures import ProcessPoolExecutor
 import pandas as pd
 
 from scripts.forecasting.forecast import TEST
-from scripts.optimisation.fitness import OBJECTIVES, WEIGHTS, make_fitness, measure, simple_rota
-from scripts.optimisation.ga import run_ga
-from scripts.optimisation.hybrid import HYBRID, run_local_search
+from scripts.optimisation.fitness import OBJECTIVES, WEIGHTS, measure
+from scripts.optimisation.hybrid import make_plans
 from scripts.optimisation.plans import EVENINGS, HOURS
-from scripts.optimisation.rules import protected_rota, smart_rota
 from scripts.simulation.areas import make_areas
 from scripts.simulation.scenarios import load_weeks, make_scenarios
 
@@ -28,15 +26,7 @@ def run_day(day):
     """Make the plans from possible weeks only, then measure them on the real week."""
     areas = make_areas()
     weeks = load_weeks()
-    demand, shortage = make_scenarios(weeks, day, count=300)
-    fitness = make_fitness(areas, demand, shortage)
-    rules = [simple_rota(), protected_rota(areas), smart_rota(areas, demand, shortage)]
-    plans = {
-        "Simple rota": rules[0],
-        "Smart rota": rules[2],
-        "Local search": run_local_search(fitness, rules[2]),
-        "Hybrid GA": run_ga(fitness, rules, HYBRID)[0],
-    }
+    plans = make_plans(areas, *make_scenarios(weeks, day, count=300))
     real = real_week(weeks, day)
     return [(day, name, *measure(plan, areas, *real)) for name, plan in plans.items()]
 

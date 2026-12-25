@@ -6,10 +6,10 @@ import numpy as np
 import pandas as pd
 
 from scripts.forecasting.forecast import CHOOSE
-from scripts.optimisation.fitness import make_fitness, simple_rota
+from scripts.optimisation.fitness import make_fitness
 from scripts.optimisation.ga import Settings, run_ga
 from scripts.optimisation.hybrid import run_local_search
-from scripts.optimisation.rules import protected_rota, smart_rota
+from scripts.optimisation.rules import make_rules
 from scripts.simulation.areas import make_areas
 from scripts.simulation.scenarios import load_weeks, make_scenarios
 
@@ -51,13 +51,13 @@ def run_once(method, settings, day, seed=0):
     weeks = load_weeks()
     demand, shortage = make_scenarios(weeks, day, count=300)
     fitness = make_fitness(areas, demand, shortage)
-    smart = smart_rota(areas, demand, shortage)
+    rules = make_rules(areas, demand, shortage)
     if method == "Smart rota":
-        plan = smart
+        plan = rules["Smart rota"]
     elif method == "Local search":
-        plan = run_local_search(fitness, smart, settings, seed)
+        plan = run_local_search(fitness, rules["Smart rota"], settings, seed)
     else:
-        plan = run_ga(fitness, [simple_rota(), protected_rota(areas), smart], settings, seed)[0]
+        plan = run_ga(fitness, list(rules.values()), settings, seed)[0]
     return make_fitness(areas, *make_scenarios(weeks, day, count=1000, seed=1))(plan)
 
 

@@ -3,9 +3,9 @@
 import numpy as np
 import pandas as pd
 
-from scripts.optimisation.fitness import OBJECTIVES, make_fitness, measure, simple_rota
+from scripts.optimisation.fitness import OBJECTIVES, WEIGHTS, make_fitness, measure
 from scripts.optimisation.ga import PLANS, Settings, improve, run_ga
-from scripts.optimisation.rules import protected_rota, smart_rota
+from scripts.optimisation.rules import make_rules
 from scripts.simulation.areas import make_areas
 from scripts.simulation.scenarios import load_weeks, make_scenarios
 
@@ -23,19 +23,23 @@ def run_local_search(fitness, plan, swaps=SEARCH_SWAPS, seed=0):
     return improve(plan, fitness(plan), fitness, PLANS, swaps, random)[0]
 
 
+def make_plans(areas, demand, shortage, weights=WEIGHTS, seed=0):
+    """Make one plan with every method, all from the same possible weeks."""
+    fitness = make_fitness(areas, demand, shortage, weights)
+    rules = make_rules(areas, demand, shortage)
+    start = list(rules.values())
+    return rules | {
+        "Plain GA": run_ga(fitness, start, PLAIN, seed)[0],
+        "Hybrid GA": run_ga(fitness, start, HYBRID, seed)[0],
+        "Local search": run_local_search(fitness, rules["Smart rota"], seed=seed),
+    }
+
+
 if __name__ == "__main__":
     areas = make_areas()
     weeks = load_weeks()
     day = pd.Timestamp("2024-05-02")
-    demand, shortage = make_scenarios(weeks, day, count=300)
-    fitness = make_fitness(areas, demand, shortage)
-    rules = [simple_rota(), protected_rota(areas), smart_rota(areas, demand, shortage)]
-    plans = {
-        "Smart rota": rules[2],
-        "Plain GA": run_ga(fitness, rules, PLAIN)[0],
-        "Local search": run_local_search(fitness, rules[2]),
-        "Hybrid GA": run_ga(fitness, rules, HYBRID)[0],
-    }
+    plans = make_plans(areas, *make_scenarios(weeks, day, count=300))
 
     # Compare on new possible weeks that no plan was built from.
     demand, shortage = make_scenarios(weeks, day, count=1000, seed=1)

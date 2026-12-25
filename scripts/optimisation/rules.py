@@ -46,16 +46,21 @@ def smart_rota(areas, demand, shortage):
     return np.array(plan)
 
 
+def make_rules(areas, demand, shortage):
+    """All three rules, by name. The GA also starts from these plans."""
+    return {
+        "Simple rota": simple_rota(),
+        "Protected rota": protected_rota(areas),
+        "Smart rota": smart_rota(areas, demand, shortage),
+    }
+
+
 if __name__ == "__main__":
     areas = make_areas()
     demand, shortage = make_scenarios(load_weeks(), pd.Timestamp("2024-05-02"), count=1000)
     fitness = make_fitness(areas, demand, shortage)
 
-    plans = {
-        "Simple rota": simple_rota(),
-        "Protected rota": protected_rota(areas),
-        "Smart rota": smart_rota(areas, demand, shortage),
-    }
+    plans = make_rules(areas, demand, shortage)
     table = pd.DataFrame(
         {name: measure(plan, areas, demand, shortage) for name, plan in plans.items()},
         index=OBJECTIVES,

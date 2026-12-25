@@ -5,10 +5,8 @@ from concurrent.futures import ProcessPoolExecutor
 import pandas as pd
 
 from scripts.forecasting.forecast import TEST
-from scripts.optimisation.fitness import make_fitness, simple_rota
-from scripts.optimisation.ga import run_ga
-from scripts.optimisation.hybrid import HYBRID, run_local_search
-from scripts.optimisation.rules import protected_rota, smart_rota
+from scripts.optimisation.fitness import make_fitness
+from scripts.optimisation.hybrid import make_plans
 from scripts.optimisation.tune import choose_days
 from scripts.simulation.areas import make_areas
 from scripts.simulation.scenarios import load_weeks, make_scenarios
@@ -38,15 +36,12 @@ def run_case(case, day, seed):
     weights, essential_areas, area_seed = CASES[case].values()
     areas = make_areas(essential_areas, area_seed)
     weeks = load_weeks()
-    demand, shortage = make_scenarios(weeks, day, count=300)
-    fitness = make_fitness(areas, demand, shortage, weights)
-    rules = [simple_rota(), protected_rota(areas), smart_rota(areas, demand, shortage)]
-    hybrid = run_ga(fitness, rules, HYBRID, seed)[0]
-    search = run_local_search(fitness, rules[2], seed=seed)
+    plans = make_plans(areas, *make_scenarios(weeks, day, count=300), weights, seed)
 
-    new_fitness = make_fitness(areas, *make_scenarios(weeks, day, count=1000, seed=1), weights)
-    smart = new_fitness(rules[2])
-    return case, day, cost_cut(new_fitness(hybrid), smart), cost_cut(new_fitness(search), smart)
+    fitness = make_fitness(areas, *make_scenarios(weeks, day, count=1000, seed=1), weights)
+    score = {name: fitness(plan) for name, plan in plans.items()}
+    smart = score["Smart rota"]
+    return case, day, cost_cut(score["Hybrid GA"], smart), cost_cut(score["Local search"], smart)
 
 
 if __name__ == "__main__":
