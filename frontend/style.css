@@ -19,8 +19,8 @@
   --park: light-dark(#cbdcc8, #22332a);
   --cut: light-dark(#d9381e, #ff6242);
   --oncut: light-dark(#fff, #240700);
-  --next: light-dark(#f6c8bd, #64322a);
-  --onnext: light-dark(#6d1a0b, #ffd8cf);
+  --cut-soft: light-dark(#f6c8bd, #64322a);
+  --oncut-soft: light-dark(#6d1a0b, #ffd8cf);
   --logo: light-dark(#da3a26, #ff5a38);
   --logo-ink: light-dark(#121318, #fff);
   --focus: light-dark(#0066d6, #5eb0ff);
@@ -352,14 +352,11 @@ h1 svg {
   transition: fill 0.3s;
   cursor: pointer;
 }
-.a.next {
-  fill: var(--next);
-}
 .a.cut {
   fill: var(--cut);
 }
 @media (hover: hover) {
-  .a:not(.cut, .next):hover {
+  .a:not(.cut):hover {
     fill: var(--hover);
   }
 }
@@ -382,9 +379,6 @@ h1 svg {
 }
 #over .cut text {
   fill: var(--oncut);
-}
-#over .next text {
-  fill: var(--onnext);
 }
 #over .pick text {
   fill: var(--ink);
@@ -841,10 +835,6 @@ h1 svg {
   background: var(--cut);
   color: var(--oncut);
 }
-.chip.next {
-  background: var(--next);
-  color: var(--onnext);
-}
 .chip.pick {
   box-shadow:
     0 0 0 2px var(--card),
@@ -1223,7 +1213,7 @@ html,
   background: var(--ink);
 }
 .extra {
-  background: var(--next);
+  background: var(--cut-soft);
   border-radius: 8px 8px 0 0;
 }
 .typ {
@@ -1442,8 +1432,8 @@ html,
   margin-top: 20px;
 }
 #fail {
-  background: var(--next);
-  color: var(--onnext);
+  background: var(--cut-soft);
+  color: var(--oncut-soft);
   border-radius: 14px;
   padding: 12px 14px;
   font-size: 15px;

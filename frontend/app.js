@@ -74,24 +74,22 @@ const plan = () => (timetables ? timetables[S.method].plan : EMPTY),
   need = (e, h, w = S.week) => forecast.shortage[WEEKS[w].toLowerCase()][e][h];
 function run(e, h) {
   const mw = need(e, h),
-    off = [],
-    wait = [];
+    off = [];
   let c = 0;
   for (const a of plan()[e][h]) {
-    if (c < mw) {
-      off.push(a);
-      c += SHARE[a] * forecast.demand[e][h];
-    } else wait.push(a);
+    if (c >= mw) break;
+    off.push(a);
+    c += SHARE[a] * forecast.demand[e][h];
   }
-  return { mw, off, wait, cov: Math.min(c, mw), left: Math.max(mw - c, 0) };
+  return { mw, off, cov: Math.min(c, mw), left: Math.max(mw - c, 0) };
 }
 const tag = (a) => `Area ${a + 1}${KEY.has(a) ? ", essential services" : ""}`;
 const pressed = (list, on) =>
   list
     .map((t, i) => `<button type="button" data-i="${i}" aria-pressed="${i === on}">${t}</button>`)
     .join("");
-const chip = (a, c) =>
-  `<li><button type="button" class="chip ${c}${S.area === a ? " pick" : ""}" data-a="${a}" aria-label="${tag(a)}${c === "cut" ? ", cut" : c === "next" ? ", next in line" : ""}">${KEY.has(a) ? PLUS : ""}${a + 1}</button></li>`;
+const chip = (a) =>
+  `<li><button type="button" class="chip cut${S.area === a ? " pick" : ""}" data-a="${a}" aria-label="${tag(a)}, cut">${KEY.has(a) ? PLUS : ""}${a + 1}</button></li>`;
 
 /* ---------- map ---------- */
 const CX = 600,
@@ -204,7 +202,7 @@ function paint() {
     const label =
       !out &&
       (low[i] * k > fs * (m.p ? 2.6 : 0.95) || S.area === i) &&
-      (s === "cut" || S.area === i || deep || (s === "next" && !small));
+      (s === "cut" || S.area === i || deep);
     m.t.style.display = label ? "" : "none";
     if (m.p) m.p.style.display = showEdge ? "none" : "";
     const px = showEdge ? Math.min(R - pad, Math.max(L + pad, x)) : x;
@@ -425,7 +423,7 @@ function ping(i) {
 function draw() {
   const now = run(S.ev, S.hr),
     old = state;
-  state = ALL.map((a) => (now.off.includes(a) ? "cut" : now.wait.includes(a) ? "next" : ""));
+  state = ALL.map((a) => (now.off.includes(a) ? "cut" : ""));
   blocks.forEach((b, i) => b.setAttribute("class", "a " + state[i]));
   marks.forEach((m, i) => m.g.setAttribute("class", state[i] + (S.area === i ? " pick" : "")));
   if (old.length && !$("v-plan").hidden)
@@ -492,7 +490,7 @@ function draw() {
   );
   $("timetable").innerHTML = NS.map((h) => {
     const r = run(S.ev, h);
-    return `<div class="hrrow ${h === S.hr ? "now" : ""}"><b>${hour(h)}</b><ul class="chips">${r.off.map((a) => chip(a, "cut")).join("")}${r.wait.map((a) => chip(a, "")).join("")}</ul><span class="note">${r.mw ? num(r.mw) + " MW short" : "No shortage"}</span></div>`;
+    return `<div class="hrrow ${h === S.hr ? "now" : ""}"><b>${hour(h)}</b><ul class="chips">${r.off.map(chip).join("")}</ul><span class="note">${r.mw ? num(r.mw) + " MW short" : "No shortage"}</span></div>`;
   }).join("");
   paint();
   drawForecast();
@@ -507,7 +505,10 @@ function hourInfo(n) {
     : n.left > 0.5
       ? `${num(n.left)} MW not covered`
       : "All covered";
-  return `<div class="big">${head}</div><div><div class="top"><span class="note">Shortage</span><strong>${num(n.mw)} MW</strong></div><div class="meter"><i style="width:${n.mw ? (100 * n.cov) / n.mw : 0}%"></i></div><span class="note">${left}</span></div><div><span class="note">Order of cuts</span><ul class="chips" id="order">${n.off.map((a) => chip(a, "cut")).join("")}${n.wait.map((a) => chip(a, "next")).join("")}</ul></div>`;
+  const order = n.off.length
+    ? `<div><span class="note">Order of cuts</span><ul class="chips" id="order">${n.off.map(chip).join("")}</ul></div>`
+    : "";
+  return `<div class="big">${head}</div><div><div class="top"><span class="note">Shortage</span><strong>${num(n.mw)} MW</strong></div><div class="meter"><i style="width:${n.mw ? (100 * n.cov) / n.mw : 0}%"></i></div><span class="note">${left}</span></div>${order}`;
 }
 function areaInfo(a) {
   let total = 0;
@@ -800,7 +801,7 @@ function drawGA() {
   $("genes").innerHTML = plan()
     [e].map(
       (l, h) =>
-        `<li><h4>${hour(h)}</h4><div>${l.map((a) => `<span class="gene ${off.has(a) ? "cut" : ""}" data-tip="${tag(a)}. ${off.has(a) ? "Cut" : "In line"} at ${hour(h)}">${a + 1}</span>`).join("")}${h < 5 ? `<span class="gene div" role="img" aria-label="Divider" data-tip="Divider: ${hour(h + 1)} comes next"><svg viewBox="0 0 16 16"><path d="M2.500 8h8M7 4.500L10.500 8 7 11.500M13.500 3v10"/></svg></span>` : ""}</div></li>`,
+        `<li><h4>${hour(h)}</h4><div>${l.map((a) => `<span class="gene ${off.has(a) ? "cut" : ""}" data-tip="${tag(a)}. ${off.has(a) ? "Cut" : "Not cut"} at ${hour(h)}">${a + 1}</span>`).join("")}${h < 5 ? `<span class="gene div" role="img" aria-label="Divider" data-tip="Divider: ${hour(h + 1)} comes next"><svg viewBox="0 0 16 16"><path d="M2.500 8h8M7 4.500L10.500 8 7 11.500M13.500 3v10"/></svg></span>` : ""}</div></li>`,
     )
     .join("");
   $("cutkey").textContent = `Cut in a ${WEEKS[S.week].toLowerCase()} week`;
@@ -945,7 +946,7 @@ addEventListener("pointermove", (e) => {
   const h = e.target.closest?.("[data-tip]"),
     a = !grab && e.pointerType === "mouse" && e.target.closest?.("#map .a");
   const s = a
-    ? `${tag(+a.dataset.a)}${{ cut: ". Cut now", next: ". Next in line" }[state[+a.dataset.a]] || ""}`
+    ? `${tag(+a.dataset.a)}${state[+a.dataset.a] === "cut" ? ". Cut now" : ""}`
     : h?.dataset.tip;
   showTip(s, e.clientX, e.clientY);
 });
