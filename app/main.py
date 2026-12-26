@@ -2,9 +2,10 @@
 
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
+from app.database import list_runs, load_run, save_run
 from app.optimisation.fitness import make_fitness, measure
 from app.optimisation.greedy import greedy_method
 from app.optimisation.hybrid import run_gas
@@ -49,7 +50,7 @@ class RunSettings(BaseModel):
 
 @app.post("/api/run")
 def run(settings: RunSettings):
-    """Stream one line per generation of every GA, then one line with all the timetables.
+    """Stream one line per generation of every GA. Then save the run and send its id.
 
     FastAPI sends every yielded item to the page at once.
     """
@@ -57,28 +58,47 @@ def run(settings: RunSettings):
     weeks = load_weeks()
     day = pd.Timestamp(settings.day)
     weights = np.array(settings.weights) / sum(settings.weights)
+    seed = len(list_runs())  # every run gets a new seed, so no two runs are the same
 
     possible_weeks = make_scenarios(weeks, day, count=300)
     greedy = greedy_method(areas, *possible_weeks)
     plans = {"Greedy method": greedy}
-    for name, tried, plan, best, average in run_gas(greedy, areas, *possible_weeks, weights):
+    histories = {}
+    for name, tried, plan, best, average in run_gas(greedy, areas, *possible_weeks, weights, seed):
         plans[name] = plan
+        histories.setdefault(name, []).append([tried, best, average])
         yield {"ga": name, "tried": tried, "best": best, "average": average}
 
     # Score every timetable on new possible weeks.
     new_weeks = make_scenarios(weeks, day, count=1000, seed=1)
     fitness = make_fitness(greedy, areas, *new_weeks, weights)
-    timetables = {}
+    results = {}
     for name, plan in plans.items():
         not_covered, essential_hours, unfairness = measure(plan, areas, *new_weeks).tolist()
-        timetables[name] = {
+        results[name] = {
             "plan": plan.tolist(),
             "not_covered": not_covered,
             "essential_hours": essential_hours,
             "unfairness": unfairness,
             "fitness": fitness(plan),
+            "history": histories.get(name),
         }
-    yield {"timetables": timetables}
+    yield {"id": save_run(settings.day, settings.weights, seed, results)}
+
+
+@app.get("/api/runs")
+def saved_runs():
+    """Every saved run, newest first, with the fitness of every method."""
+    return list_runs()
+
+
+@app.get("/api/runs/{run_id}")
+def saved_run(run_id: int):
+    """One saved run: the settings, and the timetable, scores and history of every method."""
+    run = load_run(run_id)
+    if run is None:
+        raise HTTPException(404, "There is no run with this id")
+    return run
 
 
 app.frontend("/", directory="frontend")
