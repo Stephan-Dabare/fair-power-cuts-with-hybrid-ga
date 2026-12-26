@@ -27,7 +27,7 @@ const SHARE = areas.map((a) => a.share),
   KEY = new Set(areas.filter((a) => a.essential).map((a) => a.area - 1)),
   ALL = SHARE.map((_, i) => i);
 const PRI = [
-  ["Our choice", 50, 30, 20],
+  ["Default", 50, 30, 20],
   ["Equal", 33, 33, 33],
   ["Grid safety first", 70, 20, 10],
   ["Essential first", 30, 50, 20],
@@ -1014,7 +1014,7 @@ function drawCurves(found) {
         ([, best, , tried]) =>
           `${Math.min(tried / 5000, 1) * 330},${60 - (56 * (best - lo)) / (hi - lo)}`,
       );
-      return `<p class="${history.length ? "" : "later"}"><span>${name}</span><span>${history.at(-1)?.[1].toFixed(3) ?? "Waiting"}</span></p><svg viewBox="0 0 330 64" preserveAspectRatio="none"><path d="M0 63H330" stroke="var(--line)" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${points.join(" ")}"/></svg>`;
+      return `<p class="${history.length ? "" : "later"}"><span>${name}</span><span>${history.length ? `Best fitness ${history.at(-1)[1].toFixed(3)}` : "Waiting"}</span></p><svg viewBox="0 0 330 64" preserveAspectRatio="none"><path d="M0 63H330" stroke="var(--line)" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${points.join(" ")}"/></svg>`;
     })
     .join("");
 }
