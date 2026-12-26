@@ -959,6 +959,24 @@ h1 svg {
 .lift {
   margin-top: 36px;
 }
+.gahead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+  justify-content: space-between;
+  align-items: end;
+}
+#gamethod {
+  width: 300px;
+}
+#gaweek {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+#gaweek #week button {
+  padding: 0 14px;
+}
 .rows {
   display: grid;
   gap: 4px;
@@ -1495,8 +1513,17 @@ footer button {
   }
   .page > .wrap > h2,
   .page > .wrap > .lead,
+  .gahead,
   .headrow {
     margin-inline: 8px;
+  }
+  #gamethod,
+  #gaweek,
+  #gaweek .seg {
+    width: 100%;
+  }
+  #gaweek #week button {
+    padding: 0 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

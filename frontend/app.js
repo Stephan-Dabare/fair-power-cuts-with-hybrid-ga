@@ -673,8 +673,6 @@ const GAS = {
     how: "Check 50 neighbours of the best timetable and move to the best one, even if it is worse. Do not move the same area again. Do this 4 times and keep the best timetable.",
   },
 };
-// The GA page explains the chosen GA. The greedy method has no GA steps, so then it shows the plain GA.
-const chosenGA = () => (GAS[S.method] ? S.method : "Plain GA");
 const makeSteps = ({ size, players, crossover, mutation, search, how }, generations) => [
   [
     "Initialisation",
@@ -729,11 +727,10 @@ const makeSteps = ({ size, players, crossover, mutation, search, how }, generati
   ],
 ];
 function drawSteps() {
-  const name = chosenGA(),
-    generations = histories[name].length - 1,
-    steps = makeSteps(GAS[name], generations);
+  const generations = histories[S.method].length - 1,
+    steps = makeSteps(GAS[S.method], generations);
   stepOn = Math.min(stepOn, steps.length - 1);
-  $("ganame").textContent = name;
+  $("ganame").textContent = S.method;
   $("steps").parentElement.style.setProperty("--n", steps.length);
   $("repeats").textContent = `Repeats for ${generations} generations`;
   $("steps").innerHTML = steps
@@ -784,8 +781,14 @@ function drawGA() {
       )}</tbody></table></div><div class="sum"><div><span>Cost =</span> ${part.map((x, i) => `${w[i].toFixed(2)} × ${d(x)}`).join(" + ")} <span>=</span> <b>${d(cost)}</b></div><div class="formula"><span>Fitness = 1 / (1 + ${d(cost)}) =</span> ${d(1 / (1 + cost))}</div></div>`;
   const order = [...NAMES].sort((a, b) => fitOf(b) - fitOf(a)),
     max = fitOf(order[0]);
-  $("cost").innerHTML =
-    `<div class="rows">${order.map((n) => `<button type="button" class="row ${n === S.method ? "us" : ""}" data-n="${n}" aria-pressed="${n === S.method}"><span>${n}</span><span>${d(fitOf(n))}</span><i style="width:${(100 * fitOf(n)) / max}%"></i></button>`).join("")}</div>`;
+  $("cost").innerHTML = `<div class="rows">${order
+    .map((n) => {
+      const bar = `<span>${n}</span><span>${d(fitOf(n))}</span><i style="width:${(100 * fitOf(n)) / max}%"></i>`;
+      return GAS[n]
+        ? `<button type="button" class="row ${n === S.method ? "us" : ""}" data-n="${n}" aria-pressed="${n === S.method}">${bar}</button>`
+        : `<div class="row">${bar}</div>`;
+    })
+    .join("")}</div>`;
   drawSteps();
   drawHistory();
 }
@@ -855,7 +858,7 @@ function drawForecast() {
 function drawHistory() {
   if ($("v-ga").hidden || !timetables) return;
   if (!$("hist").clientWidth) return requestAnimationFrame(drawHistory);
-  const hist = histories[chosenGA()],
+  const hist = histories[S.method],
     n = hist.length - 1,
     lo = Math.floor(10 * Math.min(...hist.map((p) => p[2]))) / 10,
     hi = Math.ceil(10 * hist[n][1]) / 10,
@@ -1076,6 +1079,16 @@ function view() {
         : a.removeAttribute("aria-current"),
     );
   if (v !== "plan") stop();
+  openMenu(false);
+  // Plan and GA share the two pickers, so they move to the page that is open.
+  if (v === "plan") {
+    $("side").querySelector(".top").append(picker);
+    $("side").querySelector(".top").after($("week"));
+  } else if (v === "ga") {
+    $("gamethod").append(picker);
+    $("gaweek").prepend($("week"));
+    if (!GAS[S.method]) S.method = "Plain GA";
+  }
   draw();
   if (v === "plan") {
     measure();
@@ -1112,7 +1125,7 @@ $("steps").onclick = (e) => {
   }
 };
 const focus = (q) => document.querySelector(q)?.focus({ preventScroll: true });
-// Plan menu: the button keeps its place, and the list opens from it.
+// Method menu: the button keeps its place, and the list opens from it.
 const ABOUT = {
   "Plain GA": "GA on its own",
   "Hybrid GA with hill climbing": "Only accepts improvements",
@@ -1121,8 +1134,11 @@ const ABOUT = {
 };
 let on = 0;
 const menu = $("menu"),
+  picker = menu.parentElement,
+  // The greedy method is not a GA, so the GA page does not offer it.
+  choices = () => ($("v-ga").hidden ? NAMES : Object.keys(GAS)),
   mark = (i) => {
-    on = (i + NAMES.length) % NAMES.length;
+    on = (i + choices().length) % choices().length;
     [...menu.children].forEach((l, k) => l.classList.toggle("at", k === on));
     menu.setAttribute("aria-activedescendant", "opt" + on);
   };
@@ -1130,16 +1146,18 @@ function openMenu(yes, back) {
   menu.classList.toggle("open", yes);
   $("method").setAttribute("aria-expanded", yes);
   if (yes) {
-    menu.innerHTML = NAMES.map(
-      (n, i) =>
-        `<li id="opt${i}" role="option" data-i="${i}" aria-selected="${n === S.method}">${n}<small>${ABOUT[n]}</small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.500 3.500L13 4.500"/></svg></li>`,
-    ).join("");
-    mark(NAMES.indexOf(S.method));
+    menu.innerHTML = choices()
+      .map(
+        (n, i) =>
+          `<li id="opt${i}" role="option" data-i="${i}" aria-selected="${n === S.method}">${n}<small>${ABOUT[n]}</small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.500 3.500L13 4.500"/></svg></li>`,
+      )
+      .join("");
+    mark(choices().indexOf(S.method));
     menu.focus({ preventScroll: true });
   } else if (back) $("method").focus({ preventScroll: true });
 }
 const pickPlan = (i) => {
-  S.method = NAMES[i];
+  S.method = choices()[i];
   openMenu(false, true);
   draw();
 };

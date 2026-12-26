@@ -273,17 +273,25 @@
 
       <section id="v-ga" class="page" hidden>
         <div class="wrap">
-          <h2>Genetic algorithm</h2>
-          <p class="lead">
-            There are about 10<sup>444</sup> possible timetables, far too many to check one by one.
-          </p>
+          <div class="gahead">
+            <div>
+              <h2>Genetic algorithm</h2>
+              <p class="lead">
+                There are about 10<sup>444</sup> possible timetables, far too many to check one by
+                one.
+              </p>
+            </div>
+            <div id="gamethod"></div>
+          </div>
           <div class="card lift">
             <div class="cardhead">
               <div>
                 <span class="eyebrow">One timetable: 5 evenings, 65 genes each</span>
                 <h3>Chromosome</h3>
               </div>
-              <div class="seg" id="eve4" role="group" aria-label="Evening"></div>
+              <div id="gaweek">
+                <div class="seg" id="eve4" role="group" aria-label="Evening"></div>
+              </div>
             </div>
             <ul id="genes"></ul>
             <div class="genefoot">
