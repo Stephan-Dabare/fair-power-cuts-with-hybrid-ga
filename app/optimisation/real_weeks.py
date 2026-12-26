@@ -26,7 +26,7 @@ def run_day(day):
     """Make the plans from possible weeks only, then measure them on the real week."""
     areas = make_areas()
     weeks = load_weeks()
-    plans = make_plans(areas, *make_scenarios(weeks, day, count=300))
+    plans, _ = make_plans(areas, *make_scenarios(weeks, day, count=300))
     real = real_week(weeks, day)
     return [(day, name, *measure(plan, areas, *real)) for name, plan in plans.items()]
 

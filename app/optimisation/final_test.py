@@ -22,7 +22,7 @@ def run_day(day, seed):
     """Make the plans from 300 possible weeks, then score them on 1,000 new weeks."""
     areas = make_areas()
     weeks = load_weeks()
-    plans = make_plans(areas, *make_scenarios(weeks, day, count=300), seed=seed)
+    plans, _ = make_plans(areas, *make_scenarios(weeks, day, count=300), seed=seed)
     fitness = make_fitness(areas, *make_scenarios(weeks, day, count=1000, seed=1))
     return {"day": day, "run": seed} | {method: fitness(plans[method]) for method in METHODS}
 

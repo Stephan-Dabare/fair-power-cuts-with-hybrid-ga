@@ -30,7 +30,7 @@ def run_case(case, day, seed):
     """Return the cost cut of the hybrid GA and of the local search, on 1,000 new weeks."""
     areas, weights = CASES[case]
     weeks = load_weeks()
-    plans = make_plans(areas, *make_scenarios(weeks, day, count=300), weights, seed)
+    plans, _ = make_plans(areas, *make_scenarios(weeks, day, count=300), weights, seed)
 
     fitness = make_fitness(areas, *make_scenarios(weeks, day, count=1000, seed=1), weights)
     score = {name: fitness(plan) for name, plan in plans.items()}

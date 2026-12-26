@@ -24,22 +24,24 @@ def run_local_search(fitness, plan, swaps=SEARCH_SWAPS, seed=0):
 
 
 def make_plans(areas, demand, shortage, weights=WEIGHTS, seed=0):
-    """Make one plan with every method, all from the same possible weeks."""
+    """Make one plan with every method, and return the hybrid GA's history too."""
     fitness = make_fitness(areas, demand, shortage, weights)
     rules = make_rules(areas, demand, shortage)
     start = list(rules.values())
-    return rules | {
+    hybrid, history = run_ga(fitness, start, HYBRID, seed)
+    plans = rules | {
         "Plain GA": run_ga(fitness, start, PLAIN, seed)[0],
-        "Hybrid GA": run_ga(fitness, start, HYBRID, seed)[0],
+        "Hybrid GA": hybrid,
         "Local search": run_local_search(fitness, rules["Smart timetable"], seed=seed),
     }
+    return plans, history
 
 
 if __name__ == "__main__":
     areas = make_areas()
     weeks = load_weeks()
     day = pd.Timestamp("2024-05-02")
-    plans = make_plans(areas, *make_scenarios(weeks, day, count=300))
+    plans, _ = make_plans(areas, *make_scenarios(weeks, day, count=300))
 
     # Compare on new possible weeks that no plan was built from.
     demand, shortage = make_scenarios(weeks, day, count=1000, seed=1)
