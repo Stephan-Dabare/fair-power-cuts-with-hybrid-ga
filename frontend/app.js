@@ -1047,33 +1047,6 @@ $("mbf").innerHTML = rowsOf(
   (v) => v.toFixed(3),
   1,
 );
-$("tiny1").innerHTML = rowsOf(
-  [
-    ["Hybrid GA", 26],
-    ["Plain GA", 20],
-    ["Local search", 15.5],
-  ],
-  (v) => v.toFixed(1) + "%",
-  50,
-);
-$("tiny2").innerHTML = rowsOf(
-  [
-    ["Plain GA", 36.6],
-    ["Hybrid GA", 30.5],
-    ["Local search", 20.9],
-  ],
-  (v) => v.toFixed(1) + "%",
-  50,
-);
-$("real").innerHTML = rowsOf(
-  [
-    ["Smart timetable", 0.56],
-    ["Local search", 0.63],
-    ["Hybrid GA", 0.74],
-    ["Simple timetable", 1],
-  ],
-  (v) => v.toFixed(2),
-);
 drawSteps();
 $("steps").onclick = (e) => {
   const b = e.target.closest("button");
