@@ -50,6 +50,10 @@ let forecast = await getForecast(FIRST.day),
   timetables = null, // filled by showRun
   histories = {};
 const num = (x) => Math.round(x).toLocaleString("en-GB");
+const priOf = (run) => {
+  const weights = [run.grid_safety, run.essential_services, run.fairness];
+  return PRI.findIndex(([, ...mix]) => String(mix) === String(weights));
+};
 const at = (first, e) => {
     const [y, m, d] = first.split("-");
     return new Date(y, m - 1, +d + e);
@@ -906,11 +910,13 @@ addEventListener("pointermove", (e) => {
   t.style.transform = `translate(${x}px,${Math.max(8, e.clientY - t.offsetHeight - 16)}px)`;
 });
 
-/* ---------- new plan ---------- */
+/* ---------- GA settings ---------- */
+const shortDay = (d) =>
+  at(d, 0).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 function form() {
   $("days").innerHTML = DAYS.map(
     (d, i) =>
-      `<button type="button" data-i="${i}" aria-pressed="${i === S.day}">${at(d, 0).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</button>`,
+      `<button type="button" data-i="${i}" aria-pressed="${i === S.day}">${shortDay(d)}</button>`,
   ).join("");
   $("pris").innerHTML = PRI.map(
     ([n, ...v], i) =>
@@ -922,6 +928,7 @@ function pop(on) {
   $("pop").classList.toggle("open", on);
   $("new").setAttribute("aria-expanded", on);
   if (on) {
+    openHistory(false);
     form();
     $("days").querySelector("[aria-pressed=true]").focus({ preventScroll: true });
   } else {
@@ -939,10 +946,14 @@ addEventListener("keydown", (e) => {
   if ($("pop").classList.contains("open")) {
     pop(false);
     $("new").focus();
+  } else if ($("runs").classList.contains("open")) {
+    openHistory(false);
+    $("past").focus();
   } else if (S.area !== null) choose(null);
 });
 addEventListener("pointerdown", (e) => {
   if ($("pop").classList.contains("open") && !e.target.closest("#pop,#new")) pop(false);
+  if ($("runs").classList.contains("open") && !e.target.closest("#runs,#past")) openHistory(false);
 });
 $("days").onclick = (e) => {
   const b = e.target.closest("button");
@@ -960,15 +971,42 @@ $("pris").onclick = (e) => {
     $("pris").children[S.pri].focus();
   }
 };
+/* ---------- history ---------- */
+async function openHistory(on) {
+  if (on) {
+    pop(false);
+    $("runlist").innerHTML = (await get("/api/runs"))
+      .map((run) => {
+        const time = new Date(run.created_at.replace(" ", "T")).toLocaleString("en-GB", {
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        const best = Math.max(...Object.keys(GAS).map((name) => run.fitness[name])),
+          now = run.id === S.id;
+        return `<button type="button" data-id="${run.id}" ${now ? 'aria-current="true"' : ""}><span>${shortDay(run.day)}, ${PRI[priOf(run)][0]}<small>Run on ${time}${now ? " · Open" : ""}</small></span><span>${best.toFixed(3)}<small>Best fitness</small></span></button>`;
+      })
+      .join("");
+  }
+  $("runs").classList.toggle("open", on);
+  $("past").setAttribute("aria-expanded", on);
+  if (on) $("runlist").querySelector("[aria-current]")?.focus();
+}
+$("past").onclick = () => openHistory(!$("runs").classList.contains("open"));
+$("runlist").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  openHistory(false);
+  $("past").focus();
+  stop();
+  showRun(b.dataset.id);
+};
 /* ---------- run the GA ---------- */
 // Show a saved run. Nothing is calculated again.
 async function showRun(id) {
   const saved = await get(`/api/runs/${id}`),
-    weights = [saved.grid_safety, saved.essential_services, saved.fairness],
-    made = {
-      day: DAYS.indexOf(saved.day),
-      pri: PRI.findIndex(([, ...mix]) => String(mix) === String(weights)),
-    };
+    made = { day: DAYS.indexOf(saved.day), pri: priOf(saved) };
   forecast = await getForecast(made.day);
   timetables = {};
   histories = {};
@@ -977,7 +1015,7 @@ async function showRun(id) {
     timetables[name] = { plan: r.plan.map(split), scores, fitness: r.fitness };
     histories[name] = r.history;
   }
-  S = { ...S, ...made, made, method: "Plain GA", ev: 0, hr: 2 };
+  S = { ...S, ...made, made, id: saved.id, method: "Plain GA", ev: 0, hr: 2 };
   document.body.classList.remove("waiting");
   state = ALL.map(() => "");
   draw();
@@ -986,7 +1024,7 @@ async function runGA() {
   busy = 1;
   $("form").hidden = true;
   $("work").hidden = false;
-  $("new").disabled = true;
+  $("new").disabled = $("past").disabled = true;
   $("sweep").classList.add("on");
   $("gen").textContent = "Making 300 possible weeks";
   const found = Object.fromEntries(Object.keys(GAS).map((name) => [name, []]));
@@ -1009,7 +1047,7 @@ async function runGA() {
   busy = 0;
   $("form").hidden = false;
   $("work").hidden = true;
-  $("new").disabled = false;
+  $("new").disabled = $("past").disabled = false;
   $("sweep").classList.remove("on");
   pop(false);
 }

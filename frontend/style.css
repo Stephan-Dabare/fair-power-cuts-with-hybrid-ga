@@ -145,7 +145,8 @@ button:active {
   padding: 0 20px;
   white-space: nowrap;
 }
-.go:disabled {
+.go:disabled,
+#past:disabled {
   opacity: 0.5;
 }
 .quiet {
@@ -202,7 +203,8 @@ header nav {
   margin-inline: auto;
 }
 
-#look {
+#look,
+#past {
   flex: none;
   width: 44px;
   height: 44px;
@@ -212,11 +214,17 @@ header nav {
   margin-right: -6px;
 }
 @media (hover: hover) {
-  #look:hover {
+  #look:hover,
+  #past:hover:enabled,
+  #runlist button:hover {
     background: var(--fill);
   }
 }
-#look svg {
+#past[aria-expanded="true"] {
+  background: var(--fill);
+}
+#look svg,
+#past svg {
   grid-area: 1/1;
   width: 21px;
   height: 21px;
@@ -1144,7 +1152,7 @@ details[open] summary::before {
   overflow-x: auto;
 }
 html,
-#pop,
+.pop,
 .scroll {
   scrollbar-width: thin;
   scrollbar-color: light-dark(#1d1d1f40, #ffffff38) transparent;
@@ -1259,8 +1267,8 @@ html,
   font-size: 14px;
 }
 
-/* new plan */
-#pop {
+/* the two panels: GA settings and History */
+.pop {
   position: fixed;
   z-index: 30;
   top: 84px;
@@ -1282,7 +1290,7 @@ html,
     visibility 0s 0.3s;
   background: light-dark(#ffffffed, #212226f0);
 }
-#pop.open {
+.pop.open {
   visibility: visible;
   opacity: 1;
   transform: none;
@@ -1324,9 +1332,38 @@ html,
   outline-offset: 0;
   box-shadow: none !important;
 }
-.opts [aria-pressed="true"] {
+.opts [aria-pressed="true"],
+.opts [aria-current] {
   background: var(--fill);
   box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+#runs {
+  display: flex;
+  flex-direction: column;
+}
+#runlist {
+  margin: 14px -16px 0 -8px;
+  padding-right: 8px;
+  grid-auto-rows: max-content;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#runlist button {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: 8px;
+  font-variant-numeric: tabular-nums;
+}
+#runlist button:focus-visible {
+  outline-offset: -3px;
+}
+#runlist span + span {
+  text-align: right;
+}
+#runlist small {
+  display: block;
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--soft);
 }
 .mix {
   display: flex;
@@ -1452,7 +1489,7 @@ footer button {
     padding: 0 4px;
     font-size: 14px;
   }
-  #pop {
+  .pop {
     top: 68px;
     max-height: calc(100dvh - 80px);
   }
@@ -1534,14 +1571,14 @@ footer button {
     animation: none;
     opacity: 0;
   }
-  #pop {
+  .pop {
     transform: none;
     filter: none;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass,
-  #pop {
+  .pop {
     background: var(--card);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
