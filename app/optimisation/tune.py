@@ -8,8 +8,8 @@ import pandas as pd
 from app.forecasting.forecast import CHOOSE
 from app.optimisation.fitness import make_fitness
 from app.optimisation.ga import Settings, run_ga
+from app.optimisation.greedy import greedy_method
 from app.optimisation.hybrid import run_local_search
-from app.optimisation.rules import make_rules
 from app.simulation.areas import make_areas
 from app.simulation.scenarios import load_weeks, make_scenarios
 
@@ -50,13 +50,13 @@ def run_once(method, settings, day):
     areas = make_areas()
     weeks = load_weeks()
     demand, shortage = make_scenarios(weeks, day, count=300)
-    fitness = make_fitness(areas, demand, shortage)
-    rules = make_rules(areas, demand, shortage)
+    greedy = greedy_method(areas, demand, shortage)
+    fitness = make_fitness(greedy, areas, demand, shortage)
     if method == "Local search":
-        plan = run_local_search(fitness, rules["Smart timetable"], settings)
+        plan = run_local_search(fitness, greedy, settings)
     else:
-        plan = run_ga(fitness, list(rules.values()), settings)[0]
-    return make_fitness(areas, *make_scenarios(weeks, day, count=1000, seed=1))(plan)
+        plan = run_ga(fitness, [greedy], settings)[0]
+    return make_fitness(greedy, areas, *make_scenarios(weeks, day, count=1000, seed=1))(plan)
 
 
 if __name__ == "__main__":

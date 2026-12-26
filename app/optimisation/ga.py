@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 
 from app.optimisation.fitness import compare, make_fitness
+from app.optimisation.greedy import greedy_method
 from app.optimisation.plans import random_plan
-from app.optimisation.rules import make_rules
 from app.simulation.areas import make_areas
 from app.simulation.scenarios import load_weeks, make_scenarios
 
@@ -105,13 +105,13 @@ if __name__ == "__main__":
     weeks = load_weeks()
     day = pd.Timestamp("2024-05-02")
     demand, shortage = make_scenarios(weeks, day, count=300)
-    rules = make_rules(areas, demand, shortage)
-    best, history = run_ga(make_fitness(areas, demand, shortage), list(rules.values()))
+    greedy = greedy_method(areas, demand, shortage)
+    best, history = run_ga(make_fitness(greedy, areas, demand, shortage), [greedy])
     print("Fitness by generation:")
     print(history.iloc[::20].round(3).to_string())
 
     # Compare on new possible weeks that neither plan was built from.
     demand, shortage = make_scenarios(weeks, day, count=1000, seed=1)
-    plans = {"Smart timetable": rules["Smart timetable"], "Plain GA": best}
+    plans = {"Greedy method": greedy, "Plain GA": best}
     print("\nOn 1,000 new possible weeks:")
     print(compare(plans, areas, demand, shortage).round(3).to_string())

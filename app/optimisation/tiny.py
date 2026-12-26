@@ -7,8 +7,9 @@ import numpy as np
 import pandas as pd
 
 from app.forecasting.forecast import CHOOSE
-from app.optimisation.fitness import WEIGHTS, measure
+from app.optimisation.fitness import make_fitness
 from app.optimisation.ga import improve, run_ga
+from app.optimisation.greedy import greedy_method
 from app.optimisation.hybrid import HYBRID, PLAIN, SEARCH_SWAPS
 from app.optimisation.plans import random_plan
 from app.optimisation.tune import choose_days
@@ -30,15 +31,15 @@ def make_problem(number):
     """Return the fitness function of one tiny problem, with its own day and its own areas."""
     random = np.random.default_rng(number)
     size = random.lognormal(sigma=0.4, size=AREAS)
-    areas = pd.DataFrame({"share": 0.2 * size / size.sum(), "essential": False})
-    areas.loc[random.choice(AREAS, 2, replace=False), "essential"] = True
+    areas = pd.DataFrame({"share": 0.2 * size / size.sum(), "essential": False},
+                         index=range(1, AREAS + 1))
+    areas.loc[random.choice(AREAS, 2, replace=False) + 1, "essential"] = True
 
     weeks = load_weeks()
     day = choose_days(weeks, CHOOSE, PROBLEMS)[number]
     demand, shortage = make_scenarios(weeks, day, count=100)
     week = demand[:, :1, :HOURS], shortage[:, :1, :HOURS]
-    simple = measure(np.array([[1, 2, 8, 3, 4, 9, 5, 6, 7]]), areas, *week)
-    return lambda plan: 1 / (1 + (WEIGHTS * measure(plan, areas, *week) / simple).sum())
+    return make_fitness(greedy_method(areas, *week), areas, *week)
 
 
 def best_fitness(fitness):

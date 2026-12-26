@@ -22,12 +22,12 @@ def test_forecast_gives_6_hours_for_5_evenings_and_bad_weeks_are_worst():
     assert (good <= typical).all() and (typical <= bad).all()
 
 
-def test_run_gives_valid_timetables_and_the_hybrid_ga_beats_the_simple_one():
+def test_run_gives_valid_timetables_and_the_hybrid_ga_beats_the_greedy_method():
     settings = {"day": "2024-05-02", "weights": [50, 30, 20]}
     answer = client.post("/api/run", json=settings).json()
     hybrid = answer["timetables"]["Hybrid GA"]
-    simple = answer["timetables"]["Simple timetable"]
+    greedy = answer["timetables"]["Greedy method"]
     assert (np.sort(hybrid["plan"]) == np.arange(1, ITEMS + 1)).all()
-    assert np.isclose(simple["fitness"], 0.5)
-    assert hybrid["fitness"] > simple["fitness"]
+    assert np.isclose(greedy["fitness"], 0.5)
+    assert hybrid["fitness"] > greedy["fitness"]
     assert (np.diff(answer["history"]["best"]) >= 0).all()

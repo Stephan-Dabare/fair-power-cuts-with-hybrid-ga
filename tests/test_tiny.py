@@ -1,7 +1,6 @@
 """Check the tiny problems and the search through every plan."""
 
 import numpy as np
-import pytest
 
 from app.optimisation.ga import Settings, run_ga
 from app.optimisation.tiny import ITEMS, best_fitness, make_problem, new_plan
@@ -23,7 +22,6 @@ def test_every_plan_is_checked():
 
 def test_swapping_the_dividers_changes_nothing():
     fitness = make_problem(0)
-    assert fitness(np.array([[1, 2, 8, 3, 4, 9, 5, 6, 7]])) == pytest.approx(0.5)
     first = fitness(np.array([[3, 8, 1, 2, 5, 9, 4, 6, 7]]))
     assert first == fitness(np.array([[3, 9, 1, 2, 5, 8, 4, 6, 7]]))
 

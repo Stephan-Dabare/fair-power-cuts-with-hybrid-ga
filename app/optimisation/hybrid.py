@@ -1,11 +1,11 @@
-"""Compare the hybrid GA with the plain GA, the smart timetable and a local search on its own."""
+"""Compare the hybrid GA with the plain GA, the greedy method and a local search on its own."""
 
 import numpy as np
 import pandas as pd
 
 from app.optimisation.fitness import WEIGHTS, compare, make_fitness
 from app.optimisation.ga import PLANS, Settings, improve, run_ga
-from app.optimisation.rules import make_rules
+from app.optimisation.greedy import greedy_method
 from app.simulation.areas import make_areas
 from app.simulation.scenarios import load_weeks, make_scenarios
 
@@ -25,14 +25,14 @@ def run_local_search(fitness, plan, swaps=SEARCH_SWAPS, seed=0):
 
 def make_plans(areas, demand, shortage, weights=WEIGHTS, seed=0):
     """Make one plan with every method, and return the hybrid GA's history too."""
-    fitness = make_fitness(areas, demand, shortage, weights)
-    rules = make_rules(areas, demand, shortage)
-    start = list(rules.values())
-    hybrid, history = run_ga(fitness, start, HYBRID, seed)
-    plans = rules | {
-        "Plain GA": run_ga(fitness, start, PLAIN, seed)[0],
+    greedy = greedy_method(areas, demand, shortage)
+    fitness = make_fitness(greedy, areas, demand, shortage, weights)
+    hybrid, history = run_ga(fitness, [greedy], HYBRID, seed)
+    plans = {
+        "Greedy method": greedy,
+        "Plain GA": run_ga(fitness, [greedy], PLAIN, seed)[0],
         "Hybrid GA": hybrid,
-        "Local search": run_local_search(fitness, rules["Smart timetable"], seed=seed),
+        "Local search": run_local_search(fitness, greedy, seed=seed),
     }
     return plans, history
 

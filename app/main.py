@@ -57,7 +57,7 @@ def run(settings: RunSettings):
     plans, history = make_plans(areas, *make_scenarios(weeks, day, count=300), weights)
 
     new_weeks = make_scenarios(weeks, day, count=1000, seed=1)
-    fitness = make_fitness(areas, *new_weeks, weights)
+    fitness = make_fitness(plans["Greedy method"], areas, *new_weeks, weights)
     timetables = {}
     for name, plan in plans.items():
         not_covered, essential_hours, unfairness = measure(plan, areas, *new_weeks).tolist()

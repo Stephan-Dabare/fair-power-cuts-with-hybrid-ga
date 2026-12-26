@@ -9,10 +9,10 @@ from app.optimisation.final_test import METHODS, summarise
 def test_mbf_and_sr_match_a_calculation_by_hand():
     results = pd.DataFrame(
         [
-            (1, 0.50, 0.50, 0.60, 0.53),  # a success needs a cost of 0.90 or less
+            (1, 0.50, 0.50, 0.60, 0.53),  # a success needs a fitness of 1 / 1.9 = 0.526 or more
             (1, 0.50, 0.50, 0.51, 0.52),
-            (2, 0.60, 0.60, 0.70, 0.70),
-            (2, 0.60, 0.60, 0.72, 0.50),
+            (2, 0.50, 0.50, 0.70, 0.70),
+            (2, 0.50, 0.50, 0.72, 0.50),
         ],
         columns=["day", *METHODS],
     )

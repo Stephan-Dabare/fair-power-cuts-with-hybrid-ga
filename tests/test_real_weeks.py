@@ -23,13 +23,13 @@ def test_real_week_keeps_the_order_of_evenings_and_hours():
     assert np.allclose(shortage[0, 2], 0.03 * demand[0, 2])
 
 
-def test_cost_compares_the_averages_with_the_simple_timetable():
+def test_cost_compares_the_averages_with_the_greedy_method():
     rows = [
-        ("Simple timetable", 100, 10, 1.0),
-        ("Simple timetable", 300, 30, 1.0),
+        ("Greedy method", 100, 10, 1.0),
+        ("Greedy method", 300, 30, 1.0),
         ("Hybrid GA", 100, 5, 0.5),
     ]
     results = pd.DataFrame(rows, columns=["method", *OBJECTIVES])
     cost = summarise(results)["Cost"]
-    assert cost["Simple timetable"] == pytest.approx(1)
+    assert cost["Greedy method"] == pytest.approx(1)
     assert cost["Hybrid GA"] == pytest.approx(0.5 * 100 / 200 + 0.3 * 5 / 20 + 0.2 * 0.5)

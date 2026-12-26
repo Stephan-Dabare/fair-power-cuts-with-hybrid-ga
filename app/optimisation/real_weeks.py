@@ -32,9 +32,9 @@ def run_day(day):
 
 
 def summarise(results):
-    """Average of every objective, and the cost compared with the simple timetable (1.00)."""
+    """Average of every objective, and the cost compared with the greedy method (1.00)."""
     average = results.groupby("method")[OBJECTIVES].mean()
-    average["Cost"] = (average / average.loc["Simple timetable"] * WEIGHTS).sum(axis=1)
+    average["Cost"] = (average / average.loc["Greedy method"] * WEIGHTS).sum(axis=1)
     return average.sort_values("Cost", ascending=False)
 
 
