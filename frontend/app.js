@@ -83,7 +83,56 @@ function run(e, h) {
   }
   return { mw, off, cov: Math.min(c, mw), left: Math.max(mw - c, 0) };
 }
-const tag = (a) => `Area ${a + 1}${KEY.has(a) ? ", essential services" : ""}`;
+// Made-up services for the 9 essential areas: full name, short name and icon. They do not change the GA.
+// The icons are from Lucide (lucide.dev, ISC licence), except the government building.
+const SERVICES = {
+  6: [
+    "Fire and rescue",
+    "Fire",
+    "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4",
+  ],
+  11: [
+    "Telecommunications",
+    "Telecom",
+    "M4.9 16.1C1 12.2 1 5.8 4.9 1.9M7.8 4.7a6.14 6.14 0 0 0-.8 7.5M14 9a2 2 0 1 1-4 0a2 2 0 1 1 4 0M16.2 4.8c2 2 2.26 5.11.8 7.47M19.1 1.9a9.96 9.96 0 0 1 0 14.1M9.5 18h5M8 22l4-11 4 11",
+  ],
+  22: [
+    "Hospital",
+    "Hospital",
+    "M12 7v4M14 21v-3a2 2 0 0 0-4 0v3M14 9h-4M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2M18 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16",
+  ],
+  30: [
+    "Police station",
+    "Police",
+    "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
+  ],
+  35: [
+    "Seaport",
+    "Seaport",
+    "M12 10.189V14M12 2v3M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6M19.38 20A11.6 11.6 0 0 0 21 14l-8.188-3.639a2 2 0 0 0-1.624 0L3 14a11.6 11.6 0 0 0 2.81 7.76M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1",
+  ],
+  37: [
+    "Water supply",
+    "Water",
+    "M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05zM12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97",
+  ],
+  54: [
+    "Electricity control centre",
+    "Power control",
+    "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z",
+  ],
+  56: [
+    "Government emergency centre",
+    "Government",
+    "M2 21h20M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M14 9h3a2 2 0 0 1 2 2v10M9 12h1",
+  ],
+  60: [
+    "Airport",
+    "Airport",
+    "M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z",
+  ],
+};
+const tag = (a) => `Area ${a + 1}${KEY.has(a) ? ", " + SERVICES[a + 1][0].toLowerCase() : ""}`;
 const pressed = (list, on) =>
   list
     .map((t, i) => `<button type="button" data-i="${i}" aria-pressed="${i === on}">${t}</button>`)
@@ -106,10 +155,13 @@ world.innerHTML =
   MAP.parks.map((d) => `<path class="park" d="${d}"/>`).join("") +
   MAP.areas.map((a, i) => `<path class="a" data-a="${i}" d="${a[0]}"/>`).join("") +
   MAP.roads.map((d) => `<path class="main" d="${d}"/>`).join("");
+// A cross on the whole map. Zoomed in, a dark tag with the icon and the short name.
+const badge = (name, short, icon) =>
+  `<g class="plus"><g class="cross"><circle r="9"/><path d="M-4 0h8M0 -4v8"/></g><g class="tag"><rect y="-11" height="22" rx="11"/><path transform="translate(4 -7) scale(.6)" d="${icon}"/><text x="23">${short}</text></g></g>`;
 over.innerHTML =
   ALL.map(
     (i) =>
-      `<g data-g="${i}"><circle class="edge" r="6"/>${KEY.has(i) ? '<g class="plus"><circle r="9"/><path d="M-4 0h8M0 -4v8"/></g>' : ""}<text>${i + 1}</text></g>`,
+      `<g data-g="${i}"><circle class="edge" r="6"/>${KEY.has(i) ? badge(...SERVICES[i + 1]) : ""}<text>${i + 1}</text></g>`,
   ).join("") +
   '<g class="name"><path class="pin" fill-rule="evenodd" d="M8 0a8 8 0 0 1 8 8c0 5.200-4.800 9.300-8 13C4.800 17.300 0 13.200 0 8a8 8 0 0 1 8-8zM8 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"/><text>Golden Palms Island</text></g><text class="sea"><tspan x="0">Meridian</tspan><tspan x="0" dy="1.25em">Ocean</tspan></text>';
 const blocks = [...world.querySelectorAll(".a")],
@@ -117,7 +169,7 @@ const blocks = [...world.querySelectorAll(".a")],
   low = boxes.map((r) => Math.min(r.width, r.height)),
   marks = [...over.querySelectorAll("[data-g]")].map((g) => ({
     g,
-    t: g.querySelector("text"),
+    t: g.querySelector(":scope > text"),
     p: g.querySelector(".plus"),
     e: g.querySelector(".edge"),
   }));
@@ -168,6 +220,7 @@ function paint() {
   const small = k < 0.5,
     fs = Math.min(17, Math.max(11, k * 19)),
     deep = cam.z > 0.5;
+  over.classList.toggle("deep", deep);
   // Names sit in the water, so they never cover an area.
   const wide = box.w > 500,
     put = (q, x, y, size) => {
@@ -214,11 +267,29 @@ function paint() {
       const r = small ? 0.72 : 1;
       m.p.setAttribute(
         "transform",
-        label ? `translate(0 ${-fs * 0.72}) scale(${r * 0.9})` : `scale(${r})`,
+        label
+          ? `translate(0 ${-fs * 0.72}) scale(${deep ? Math.max(0.8, fs / 17) : r * 0.9})`
+          : `scale(${r})`,
       );
-      m.t.setAttribute("y", fs * 0.62);
+      m.t.setAttribute("y", fs * (deep ? 0.8 : 0.62));
+      if (deep) fitTag(m.p, i, label ? -fs * 0.72 : 0, k);
     }
   });
+}
+// The short name shows only when the tag stays inside its area.
+function fitTag(mark, i, y, k) {
+  const g = mark.querySelector(".tag"),
+    full = 32 + g.querySelector("text").getComputedTextLength(),
+    [, cx, cy] = MAP.areas[i];
+  const fits = [-1, 1].every((a) =>
+    [-14, 14].every((b) =>
+      blocks[i].isPointInFill(new DOMPoint(cx + (a * (full / 2 + 4)) / k, cy + (y + b) / k)),
+    ),
+  );
+  const w = fits ? full : 22;
+  g.classList.toggle("short", !fits);
+  g.setAttribute("transform", `translate(${-w / 2} 0)`);
+  g.querySelector("rect").setAttribute("width", w);
 }
 function tick(now) {
   const dt = clamp((now - last) / 1000, [0.001, 0.032]),
@@ -518,7 +589,7 @@ function areaInfo(a) {
     total += cut;
     return `<li class="${cut ? "off" : "ok"}"><button type="button" data-go="${e * 6 + h}"><span>${date(e, { weekday: "long" })}</span><strong>${cut ? `${hour(h)} to ${hour(h + 1)}` : "Power stays on"}</strong></button></li>`;
   }).join("");
-  return `<div><div class="top"><h3>Area ${a + 1}</h3><button type="button" class="quiet" id="back" style="font-size:15px;min-height:40px">Close</button></div><p class="note" style="margin-top:4px">${KEY.has(a) ? "Essential services, " : ""}${(SHARE[a] * 100).toFixed(1)}% of the power used</p></div><div class="big"><b>${total}</b><span>${total === 1 ? "hour" : "hours"} without power</span></div><ul class="eves">${rows}</ul>`;
+  return `<div><div class="top"><h3>Area ${a + 1}</h3><button type="button" class="quiet" id="back" style="font-size:15px;min-height:40px">Close</button></div><p class="note" style="margin-top:4px">${KEY.has(a) ? `<span class="service"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SERVICES[a + 1][2]}"/></svg>${SERVICES[a + 1][0]}</span>` : ""}${(SHARE[a] * 100).toFixed(1)}% of the power used</p></div><div class="big"><b>${total}</b><span>${total === 1 ? "hour" : "hours"} without power</span></div><ul class="eves">${rows}</ul>`;
 }
 
 /* ---------- timeline ---------- */

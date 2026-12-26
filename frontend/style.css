@@ -386,13 +386,48 @@ h1 svg {
 #over .pick.cut text {
   fill: var(--oncut);
 }
-#over .plus circle {
+#over .plus circle,
+#over .plus rect {
   fill: var(--ink);
 }
 #over .plus path {
   stroke: var(--bg);
   stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   fill: none;
+}
+#over .cross,
+#over .tag {
+  transition: opacity 0.2s;
+}
+#over .plus .tag text {
+  fill: var(--bg);
+  font-size: 12px;
+  text-anchor: start;
+}
+#over.deep .cross,
+#over:not(.deep) .tag,
+#over .short text {
+  opacity: 0;
+}
+.service {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.service svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 #over .pin {
   fill: var(--logo);
