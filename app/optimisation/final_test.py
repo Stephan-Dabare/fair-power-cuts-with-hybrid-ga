@@ -1,18 +1,19 @@
 """The final test: SR and MBF from repeated runs in the final year, which no tuning has used."""
 
 from concurrent.futures import ProcessPoolExecutor
+from itertools import combinations
 
 import pandas as pd
 from scipy.stats import ttest_rel
 
 from app.forecasting.forecast import TEST
 from app.optimisation.fitness import cost_cut, make_fitness
-from app.optimisation.hybrid import make_plans
+from app.optimisation.hybrid import GAS, make_plans
 from app.optimisation.tune import choose_days
 from app.simulation.areas import make_areas
 from app.simulation.scenarios import load_weeks, make_scenarios
 
-METHODS = ["Greedy method", "Plain GA", "Hybrid GA", "Local search"]
+METHODS = [*GAS, "Greedy method"]
 DAYS = 10
 RUNS = 20
 RESULTS = "data/processed/final_test.csv"
@@ -48,8 +49,8 @@ if __name__ == "__main__":
     print(mbf.round(3).to_string())
     print("\nSR % by day")
     print(sr.round(0).to_string())
-    print("\nPaired t-test on the daily averages, hybrid GA against:")
-    for other in ["Greedy method", "Plain GA", "Local search"]:
-        gap = mbf["Hybrid GA"] - mbf[other]
-        p_value = ttest_rel(mbf["Hybrid GA"], mbf[other]).pvalue
-        print(f"  {other:12}  gap {gap.mean():+.4f}  p = {p_value:.3f}")
+    print("\nPaired t-tests on the daily averages")
+    for one, other in combinations(METHODS, 2):
+        gap = mbf[one] - mbf[other]
+        p_value = ttest_rel(mbf[one], mbf[other]).pvalue
+        print(f"  {one} against {other}: gap {gap.mean():+.4f}, p = {p_value:.3f}")

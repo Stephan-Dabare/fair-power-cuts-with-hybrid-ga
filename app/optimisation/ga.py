@@ -13,17 +13,18 @@ from app.simulation.scenarios import load_weeks, make_scenarios
 
 PLANS = 5000  # every method tries about this many plans
 ELITES = 2
+NEIGHBOURS = 50  # plans that hill climbing and tabu search check in every step
 
 
 class Settings(NamedTuple):
-    """The starting values of the plain GA. With tries above 0 it becomes the hybrid GA."""
+    """The starting values of the plain GA."""
 
     population: int = 50
     tournament: int = 3
     crossover: float = 0.8  # share of children made by crossover
     mutation: float = 0.5  # share of children that get one small change
     swaps: float = 0.5  # share of small changes that swap two items, the others move one
-    tries: int = 0  # local search tries on the best plan in every generation
+    steps: int = 0  # hybrid GAs only: search steps on the best plan in every generation
 
 
 def select(population, scores, tournament, random):
@@ -42,15 +43,18 @@ def order_crossover(mother, father, random):
 
 
 def mutate(plan, swaps, random):
-    """In one evening, swap two items or move one item to another place."""
+    """In one evening, swap two items or move one item. Return the new plan and what moved."""
     plan = plan.copy()
-    evening = plan[random.integers(len(plan))]
+    number = random.integers(len(plan))
+    evening = plan[number]
     first, second = random.choice(len(evening), 2, replace=False)
     if random.random() < swaps:
+        moved = {(number, evening[first]), (number, evening[second])}
         evening[[first, second]] = evening[[second, first]]
     else:
+        moved = {(number, evening[first])}
         evening[:] = np.insert(np.delete(evening, first), second, evening[first])
-    return plan
+    return plan, moved
 
 
 def make_child(population, scores, settings, random):
@@ -60,39 +64,36 @@ def make_child(population, scores, settings, random):
     if random.random() < settings.crossover:
         child = np.array([order_crossover(m, f, random) for m, f in zip(mother, father)])
     if random.random() < settings.mutation:
-        child = mutate(child, settings.swaps, random)
+        child, _ = mutate(child, settings.swaps, random)
     return child
 
 
-def improve(plan, score, fitness, tries, swaps, random):
-    """Local search: make one small change at a time and keep it if the score does not drop."""
-    for _ in range(tries):
-        changed = mutate(plan, swaps, random)
-        new_score = fitness(changed)
-        if new_score >= score:
-            plan, score = changed, new_score
-    return plan, score
+def run_ga(fitness, good_plans, settings=Settings(), search=None, seed=0, plans=PLANS):
+    """Return the best plan, and the best and average fitness of every generation.
 
-
-def run_ga(fitness, good_plans, settings=Settings(), seed=0, plans=PLANS):
-    """Return the best plan, and the best and average fitness of every generation."""
+    With a search (hill climbing or tabu search) it becomes a hybrid GA.
+    """
     random = np.random.default_rng(seed)
-    size, tries = settings.population, settings.tries
-    generations = round((plans - size) / (size - ELITES + tries))
+    size = settings.population
     population = good_plans + [random_plan(random) for _ in range(size - len(good_plans))]
     scores = [fitness(plan) for plan in population]
     history = [(max(scores), np.mean(scores))]
+    tried = size
 
-    for _ in range(generations):
+    while tried < plans:
         best_first = np.argsort(scores)[::-1]
-        best = best_first[0]
-        population[best], scores[best] = improve(
-            population[best], scores[best], fitness, tries, settings.swaps, random
-        )
+        if search:
+            best = best_first[0]
+            steps = min(settings.steps, (plans - tried) // NEIGHBOURS)
+            population[best], scores[best], used = search(
+                population[best], scores[best], fitness, steps, settings.swaps, random
+            )
+            tried += used * NEIGHBOURS
         elites = [population[i] for i in best_first[:ELITES]]
         children = [make_child(population, scores, settings, random) for _ in range(size - ELITES)]
         scores = [scores[i] for i in best_first[:ELITES]] + [fitness(child) for child in children]
         population = elites + children
+        tried += len(children)
         history.append((max(scores), np.mean(scores)))
 
     return population[np.argmax(scores)], pd.DataFrame(history, columns=["best", "average"])

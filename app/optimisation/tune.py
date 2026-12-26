@@ -9,7 +9,7 @@ from app.forecasting.forecast import CHOOSE
 from app.optimisation.fitness import make_fitness
 from app.optimisation.ga import Settings, run_ga
 from app.optimisation.greedy import greedy_method
-from app.optimisation.hybrid import run_local_search
+from app.optimisation.hybrid import GAS
 from app.simulation.areas import make_areas
 from app.simulation.scenarios import load_weeks, make_scenarios
 
@@ -30,13 +30,14 @@ def random_settings(random):
 def choose_settings():
     """The starting values and 14 random settings for every method."""
     random = np.random.default_rng(0)
-    plain, hybrid, search = [Settings()], [Settings(population=20, tries=200)], [0.5]
+    start = Settings(population=20, steps=4)
+    plain, climbing, tabu = [Settings()], [start], [start]
     for _ in range(COUNT - 1):
         plain.append(random_settings(random))
-        tries = int(random.choice([25, 50, 100, 200, 400]))
-        hybrid.append(random_settings(random)._replace(tries=tries))
-        search.append(round(random.uniform(0, 1), 2))
-    return {"Plain GA": plain, "Hybrid GA": hybrid, "Local search": search}
+        steps = int(random.choice([1, 2, 4, 8, 16]))
+        climbing.append(random_settings(random)._replace(steps=steps))
+        tabu.append(climbing[-1]._replace(swaps=round(random.uniform(0, 1), 2)))
+    return dict(zip(GAS, [plain, climbing, tabu]))
 
 
 def choose_days(weeks, year, count):
@@ -52,10 +53,8 @@ def run_once(method, settings, day):
     demand, shortage = make_scenarios(weeks, day, count=300)
     greedy = greedy_method(areas, demand, shortage)
     fitness = make_fitness(greedy, areas, demand, shortage)
-    if method == "Local search":
-        plan = run_local_search(fitness, greedy, settings)
-    else:
-        plan = run_ga(fitness, [greedy], settings)[0]
+    search, _ = GAS[method]
+    plan, _ = run_ga(fitness, [greedy], settings, search)
     return make_fitness(greedy, areas, *make_scenarios(weeks, day, count=1000, seed=1))(plan)
 
 

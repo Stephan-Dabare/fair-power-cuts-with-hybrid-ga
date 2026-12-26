@@ -54,7 +54,7 @@ def run(settings: RunSettings):
     day = pd.Timestamp(settings.day)
     weights = np.array(settings.weights) / sum(settings.weights)
 
-    plans, history = make_plans(areas, *make_scenarios(weeks, day, count=300), weights)
+    plans, histories = make_plans(areas, *make_scenarios(weeks, day, count=300), weights)
 
     new_weeks = make_scenarios(weeks, day, count=1000, seed=1)
     fitness = make_fitness(plans["Greedy method"], areas, *new_weeks, weights)
@@ -68,7 +68,8 @@ def run(settings: RunSettings):
             "unfairness": unfairness,
             "fitness": fitness(plan),
         }
-    return {"timetables": timetables, "history": history.to_dict("list")}
+    histories = {name: history.to_dict("list") for name, history in histories.items()}
+    return {"timetables": timetables, "histories": histories}
 
 
 app.frontend("/", directory="frontend")

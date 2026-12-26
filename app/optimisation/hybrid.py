@@ -1,40 +1,79 @@
-"""Compare the hybrid GA with the plain GA, the greedy method and a local search on its own."""
+"""Two hybrid GAs: in every generation, a search improves the best plan of the GA."""
 
-import numpy as np
+from collections import deque
+
 import pandas as pd
 
 from app.optimisation.fitness import WEIGHTS, compare, make_fitness
-from app.optimisation.ga import PLANS, Settings, improve, run_ga
+from app.optimisation.ga import NEIGHBOURS, Settings, mutate, run_ga
 from app.optimisation.greedy import greedy_method
 from app.simulation.areas import make_areas
 from app.simulation.scenarios import load_weeks, make_scenarios
 
-# The best settings found by tune.py.
-PLAIN = Settings(population=10, tournament=5, crossover=0.45, mutation=0.91, swaps=0.23)
-HYBRID = Settings(
-    population=20, tournament=5, crossover=0.62, mutation=0.45, swaps=0.49, tries=200
-)
-SEARCH_SWAPS = 0.81
+BLOCKED_STEPS = 10  # tabu search does not touch an item again for this many steps
 
 
-def run_local_search(fitness, plan, swaps=SEARCH_SWAPS, seed=0):
-    """The rival: the same local search without a GA."""
-    random = np.random.default_rng(seed)
-    return improve(plan, fitness(plan), fitness, PLANS, swaps, random)[0]
+def check_neighbours(plan, fitness, swaps, random):
+    """Make 50 neighbours (plans with one small change) and score them."""
+    neighbours = [mutate(plan, swaps, random) for _ in range(NEIGHBOURS)]
+    return [(fitness(changed), changed, moved) for changed, moved in neighbours]
+
+
+def hill_climbing(plan, score, fitness, steps, swaps, random):
+    """Move to the best neighbour, and stop when no neighbour is better."""
+    for step in range(steps):
+        neighbours = check_neighbours(plan, fitness, swaps, random)
+        new_score, changed, _ = max(neighbours, key=lambda neighbour: neighbour[0])
+        if new_score <= score:
+            return plan, score, step + 1
+        plan, score = changed, new_score
+    return plan, score, steps
+
+
+def tabu_search(plan, score, fitness, steps, swaps, random):
+    """Always move to the best allowed neighbour, even a worse one. Return the best plan seen."""
+    best, best_score = plan, score
+    tabu = deque(maxlen=BLOCKED_STEPS)  # what moved in the last steps
+    for _ in range(steps):
+        blocked = set().union(*tabu)
+        allowed = [
+            neighbour
+            for neighbour in check_neighbours(plan, fitness, swaps, random)
+            if not neighbour[2] & blocked or neighbour[0] > best_score
+        ]
+        new_score, plan, moved = max(allowed, key=lambda neighbour: neighbour[0])
+        tabu.append(moved)
+        if new_score > best_score:
+            best, best_score = plan, new_score
+    return best, best_score, steps
+
+
+# The search and the best settings of every GA, found by tune.py.
+GAS = {
+    "Plain GA": (
+        None,
+        Settings(population=10, tournament=5, crossover=0.45, mutation=0.91, swaps=0.23),
+    ),
+    "Hybrid GA with hill climbing": (
+        hill_climbing,
+        Settings(population=10, tournament=5, crossover=0.65, mutation=0.44, swaps=0.67, steps=16),
+    ),
+    "Hybrid GA with tabu search": (
+        tabu_search,
+        Settings(population=50, tournament=3, crossover=0.51, mutation=0.54, swaps=0.56, steps=4),
+    ),
+}
 
 
 def make_plans(areas, demand, shortage, weights=WEIGHTS, seed=0):
-    """Make one plan with every method, and return the hybrid GA's history too."""
+    """Make one plan with every method, and return the history of every GA too."""
     greedy = greedy_method(areas, demand, shortage)
     fitness = make_fitness(greedy, areas, demand, shortage, weights)
-    hybrid, history = run_ga(fitness, [greedy], HYBRID, seed)
-    plans = {
-        "Greedy method": greedy,
-        "Plain GA": run_ga(fitness, [greedy], PLAIN, seed)[0],
-        "Hybrid GA": hybrid,
-        "Local search": run_local_search(fitness, greedy, seed=seed),
-    }
-    return plans, history
+    plans, histories = {}, {}
+    for name, (search, settings) in GAS.items():
+        plans[name], histories[name] = run_ga(fitness, [greedy], settings, search, seed)
+    plans["Greedy method"] = greedy
+    return plans, histories
 
 
 if __name__ == "__main__":

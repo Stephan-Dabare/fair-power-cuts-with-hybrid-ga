@@ -44,10 +44,10 @@ def test_mutation_changes_one_evening_and_keeps_the_parent(random):
     plan = random_plan(random)
     before = plan.copy()
     for _ in range(100):
-        child = ga.mutate(plan, 0.5, random)
+        child, _ = ga.mutate(plan, 0.5, random)
         assert is_legal(child)
         assert (child != plan).any(axis=1).sum() == 1
-        assert (ga.mutate(plan, 1, random) != plan).sum() == 2  # swaps only
+        assert (ga.mutate(plan, 1, random)[0] != plan).sum() == 2  # swaps only
     assert (plan == before).all()
 
 
