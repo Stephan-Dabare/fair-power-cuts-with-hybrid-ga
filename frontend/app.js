@@ -729,7 +729,6 @@ function drawSteps() {
   stepOn = Math.min(stepOn, steps.length - 1);
   $("ganame").textContent = S.method;
   $("steps").parentElement.style.setProperty("--n", steps.length);
-  $("repeats").textContent = `Repeats for ${generations} generations`;
   $("steps").innerHTML = steps
     .map(
       ([n], i) =>
@@ -740,6 +739,54 @@ function drawSteps() {
   $("step").innerHTML =
     `<p class="say2">${say}</p>` +
     (pic ? `<div class="pic" aria-hidden="true">${pic()}</div>` : "");
+  drawEdges();
+}
+// The arrows between the steps. Every second row runs backwards, so the next step is always beside or below.
+function drawEdges() {
+  const box = $("steps"),
+    cols = +getComputedStyle(box).getPropertyValue("--cols"),
+    buttons = [...box.querySelectorAll("button")];
+  if (!box.offsetWidth) return;
+  const generations = histories[S.method].length - 1;
+  buttons.forEach((b, i) => {
+    const row = Math.floor(i / cols),
+      col = i % cols;
+    b.style.gridArea = `${row + 1} / ${row % 2 ? cols - col : col + 1}`;
+  });
+  const places = buttons.map((b) => {
+    const [x, y, w, h] = [b.offsetLeft, b.offsetTop, b.offsetWidth, b.offsetHeight];
+    return { left: x, right: x + w, top: y, bottom: y + h, x: x + w / 2, y: y + h / 2 };
+  });
+  const paths = places.slice(1).map((to, i) => {
+    const from = places[i];
+    if (to.top !== from.top) return `M${from.x} ${from.bottom + 3}V${to.top - 4}`;
+    return to.left > from.left
+      ? `M${from.right + 3} ${from.y}H${to.left - 4}`
+      : `M${from.left - 3} ${from.y}H${to.right + 4}`;
+  });
+  // The way back from survivor selection to fitness evaluation.
+  const from = places.at(-2),
+    to = places[1];
+  let back, label;
+  if (cols >= buttons.length) {
+    back = `M${from.x} ${from.bottom + 3}v9q0 8-8 8H${to.x + 8}q-8 0-8-8V${to.bottom + 4}`;
+    label = `x="${(from.x + to.x) / 2}" y="${from.bottom + 40}" text-anchor="middle"`;
+  } else if (cols > 2) {
+    const middle = (from.top + to.bottom) / 2;
+    back =
+      from.x === to.x
+        ? `M${from.x} ${from.top - 3}V${to.bottom + 4}`
+        : `M${from.x} ${from.top - 3}V${middle + 8}q0-8-8-8H${to.x + 8}q-8 0-8-8V${to.bottom + 4}`;
+    label = `x="${from.x + 12}" y="${middle + 5}"`;
+  } else {
+    back = `M${from.right + 3} ${from.y}h3q8 0 8-8V${to.y + 8}q0-8-8-8H${to.right + 4}`;
+    label = `transform="translate(${from.right + 23} ${(from.y + to.y) / 2}) rotate(90)" text-anchor="middle"`;
+  }
+  box.querySelector("svg")?.remove();
+  box.insertAdjacentHTML(
+    "beforeend",
+    `<svg><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1l6 3-6 3z"/></marker>${[...paths, back].map((d) => `<path class="edge" d="${d}" marker-end="url(#arrow)"/>`).join("")}<text ${label}>Repeats for ${generations} generations</text></svg>`,
+  );
 }
 function drawGA() {
   if ($("v-ga").hidden || !timetables) return;
@@ -1330,6 +1377,7 @@ for (const box of document.querySelectorAll(GLIDERS)) {
   });
   new ResizeObserver(() => glide(box)).observe(box);
 }
+new ResizeObserver(() => timetables && drawEdges()).observe($("steps"));
 let sized = 0;
 new ResizeObserver(() => {
   const w = innerWidth + "x" + map.clientHeight + "x" + $("dock").offsetHeight;
