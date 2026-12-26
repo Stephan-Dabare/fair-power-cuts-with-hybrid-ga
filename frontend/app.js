@@ -5,12 +5,21 @@ const $ = (i) => document.getElementById(i),
 
 /* ---------- the API ---------- */
 const get = (address) => fetch(address).then((answer) => answer.json());
-const post = (address, settings) =>
-  fetch(address, {
+// Give every line of the answer as soon as it arrives.
+async function* stream(address, settings) {
+  const answer = await fetch(address, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(settings),
-  }).then((answer) => answer.json());
+  });
+  const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
+  let text = "";
+  for (let part = await reader.read(); !part.done; part = await reader.read()) {
+    const lines = (text + part.value).split("\n");
+    text = lines.pop(); // the last line may not be complete yet
+    for (const line of lines) yield JSON.parse(line);
+  }
+}
 const { areas, planning_days: DAYS } = await get("/api/setup");
 const getForecast = (day) => get(`/api/forecast?day=${DAYS[day]}`);
 
@@ -955,16 +964,25 @@ async function runGA() {
   $("form").hidden = true;
   $("work").hidden = false;
   $("new").disabled = true;
-  $("curve").innerHTML = "";
   $("sweep").classList.add("on");
-  let seconds = 0;
-  const say = () => ($("gen").textContent = `The three GAs are running: ${seconds++} s`);
-  say();
-  const counter = setInterval(say, 1000);
+  $("gen").textContent = "Making 300 possible weeks";
+  const found = Object.fromEntries(Object.keys(GAS).map((name) => [name, []]));
+  drawCurves(found);
 
-  const answer = await post("/api/run", { day: DAYS[made.day], weights: PRI[made.pri].slice(1) });
+  let answer;
+  for await (const line of stream("/api/run", {
+    day: DAYS[made.day],
+    weights: PRI[made.pri].slice(1),
+  })) {
+    if (line.timetables) answer = line;
+    else {
+      const history = found[line.ga];
+      history.push([history.length, line.best, line.average, line.tried]);
+      $("gen").textContent = `Running: ${line.ga}`;
+      drawCurves(found);
+    }
+  }
   forecast = await getForecast(made.day);
-  clearInterval(counter);
   timetables = Object.fromEntries(
     NAMES.map((n) => {
       const t = answer.timetables[n];
@@ -972,10 +990,8 @@ async function runGA() {
       return [n, { plan: t.plan.map(split), scores, fitness: t.fitness }];
     }),
   );
-  for (const [name, { best, average }] of Object.entries(answer.histories))
-    histories[name] = best.map((b, i) => [i, b, average[i]]);
+  histories = found;
   S = { ...S, ...made, made, method: "Plain GA", ev: 0, hr: 2 };
-  await drawSearch();
 
   busy = 0;
   $("form").hidden = false;
@@ -987,21 +1003,20 @@ async function runGA() {
   state = ALL.map(() => "");
   draw();
 }
-// Draw the best fitness of the finished plain GA in about 2 seconds.
-async function drawSearch() {
-  const history = histories[S.method],
-    last = history.length - 1,
-    lo = history[0][1],
-    hi = history[last][1],
-    points = history.map(
-      ([g, best]) => `${(g * 330) / last},${104 - (98 * (best - lo)) / (hi - lo)}`,
-    );
-  for (let g = 0; g <= last; g += Math.ceil(last / 25)) {
-    $("gen").textContent = `Generation ${g} of ${last}. Best fitness ${history[g][1].toFixed(3)}`;
-    $("curve").innerHTML =
-      `<path d="M0 109H330" stroke="var(--line)" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${points.slice(0, g + 1).join(" ")}"/>`;
-    await new Promise((next) => setTimeout(next, 80));
-  }
+// Draw the best fitness so far, one curve per GA. All curves share the same scale.
+function drawCurves(found) {
+  const all = Object.values(found).flatMap((history) => history.map(([, best]) => best)),
+    lo = Math.min(...all),
+    hi = Math.max(...all, lo + 0.001);
+  $("curves").innerHTML = Object.entries(found)
+    .map(([name, history]) => {
+      const points = history.map(
+        ([, best, , tried]) =>
+          `${Math.min(tried / 5000, 1) * 330},${60 - (56 * (best - lo)) / (hi - lo)}`,
+      );
+      return `<p class="${history.length ? "" : "later"}"><span>${name}</span><span>${history.at(-1)?.[1].toFixed(3) ?? "Waiting"}</span></p><svg viewBox="0 0 330 64" preserveAspectRatio="none"><path d="M0 63H330" stroke="var(--line)" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${points.join(" ")}"/></svg>`;
+    })
+    .join("");
 }
 $("make").onclick = () => {
   if (busy) return;

@@ -6,7 +6,8 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from app.optimisation.fitness import make_fitness, measure
-from app.optimisation.hybrid import make_plans
+from app.optimisation.greedy import greedy_method
+from app.optimisation.hybrid import run_gas
 from app.simulation.areas import make_areas
 from app.simulation.scenarios import load_weeks, make_scenarios
 
@@ -48,16 +49,25 @@ class RunSettings(BaseModel):
 
 @app.post("/api/run")
 def run(settings: RunSettings):
-    """Make a timetable with every method, then score them all on new possible weeks."""
+    """Stream one line per generation of every GA, then one line with all the timetables.
+
+    FastAPI sends every yielded item to the page at once.
+    """
     areas = make_areas()
     weeks = load_weeks()
     day = pd.Timestamp(settings.day)
     weights = np.array(settings.weights) / sum(settings.weights)
 
-    plans, histories = make_plans(areas, *make_scenarios(weeks, day, count=300), weights)
+    possible_weeks = make_scenarios(weeks, day, count=300)
+    greedy = greedy_method(areas, *possible_weeks)
+    plans = {"Greedy method": greedy}
+    for name, tried, plan, best, average in run_gas(greedy, areas, *possible_weeks, weights):
+        plans[name] = plan
+        yield {"ga": name, "tried": tried, "best": best, "average": average}
 
+    # Score every timetable on new possible weeks.
     new_weeks = make_scenarios(weeks, day, count=1000, seed=1)
-    fitness = make_fitness(plans["Greedy method"], areas, *new_weeks, weights)
+    fitness = make_fitness(greedy, areas, *new_weeks, weights)
     timetables = {}
     for name, plan in plans.items():
         not_covered, essential_hours, unfairness = measure(plan, areas, *new_weeks).tolist()
@@ -68,8 +78,7 @@ def run(settings: RunSettings):
             "unfairness": unfairness,
             "fitness": fitness(plan),
         }
-    histories = {name: history.to_dict("list") for name, history in histories.items()}
-    return {"timetables": timetables, "histories": histories}
+    yield {"timetables": timetables}
 
 
 app.frontend("/", directory="frontend")

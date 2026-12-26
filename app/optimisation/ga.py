@@ -68,8 +68,8 @@ def make_child(population, scores, settings, random):
     return child
 
 
-def run_ga(fitness, good_plans, settings=Settings(), search=None, seed=0, plans=PLANS):
-    """Return the best plan, and the best and average fitness of every generation.
+def evolve(fitness, good_plans, settings=Settings(), search=None, seed=0, plans=PLANS):
+    """After every generation, yield plans tried, best plan, best fitness and average fitness.
 
     With a search (hill climbing or tabu search) it becomes a hybrid GA.
     """
@@ -77,8 +77,8 @@ def run_ga(fitness, good_plans, settings=Settings(), search=None, seed=0, plans=
     size = settings.population
     population = good_plans + [random_plan(random) for _ in range(size - len(good_plans))]
     scores = [fitness(plan) for plan in population]
-    history = [(max(scores), np.mean(scores))]
     tried = size
+    yield tried, population[np.argmax(scores)], max(scores), np.mean(scores)
 
     while tried < plans:
         best_first = np.argsort(scores)[::-1]
@@ -94,9 +94,14 @@ def run_ga(fitness, good_plans, settings=Settings(), search=None, seed=0, plans=
         scores = [scores[i] for i in best_first[:ELITES]] + [fitness(child) for child in children]
         population = elites + children
         tried += len(children)
-        history.append((max(scores), np.mean(scores)))
+        yield tried, population[np.argmax(scores)], max(scores), np.mean(scores)
 
-    return population[np.argmax(scores)], pd.DataFrame(history, columns=["best", "average"])
+
+def run_ga(*args, **options):
+    """Run evolve to the end. Return the best plan and the history of the fitness."""
+    generations = list(evolve(*args, **options))
+    history = [(best, average) for _, _, best, average in generations]
+    return generations[-1][1], pd.DataFrame(history, columns=["best", "average"])
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ from collections import deque
 import pandas as pd
 
 from app.optimisation.fitness import WEIGHTS, compare, make_fitness
-from app.optimisation.ga import NEIGHBOURS, Settings, mutate, run_ga
+from app.optimisation.ga import NEIGHBOURS, Settings, evolve, mutate
 from app.optimisation.greedy import greedy_method
 from app.simulation.areas import make_areas
 from app.simulation.scenarios import load_weeks, make_scenarios
@@ -65,22 +65,29 @@ GAS = {
 }
 
 
-def make_plans(areas, demand, shortage, weights=WEIGHTS, seed=0):
-    """Make one plan with every method, and return the history of every GA too."""
-    greedy = greedy_method(areas, demand, shortage)
+def run_gas(greedy, areas, demand, shortage, weights=WEIGHTS, seed=0):
+    """Run the GAs one after another. Yield the GA name and the result of every generation."""
     fitness = make_fitness(greedy, areas, demand, shortage, weights)
-    plans, histories = {}, {}
     for name, (search, settings) in GAS.items():
-        plans[name], histories[name] = run_ga(fitness, [greedy], settings, search, seed)
+        for generation in evolve(fitness, [greedy], settings, search, seed):
+            yield name, *generation
+
+
+def make_plans(areas, demand, shortage, seed=0):
+    """Make one plan with every method."""
+    greedy = greedy_method(areas, demand, shortage)
+    plans = {}
+    for name, _, plan, _, _ in run_gas(greedy, areas, demand, shortage, seed=seed):
+        plans[name] = plan  # the last generation has the best plan
     plans["Greedy method"] = greedy
-    return plans, histories
+    return plans
 
 
 if __name__ == "__main__":
     areas = make_areas()
     weeks = load_weeks()
     day = pd.Timestamp("2024-05-02")
-    plans, _ = make_plans(areas, *make_scenarios(weeks, day, count=300))
+    plans = make_plans(areas, *make_scenarios(weeks, day, count=300))
 
     # Compare on new possible weeks that no plan was built from.
     demand, shortage = make_scenarios(weeks, day, count=1000, seed=1)
