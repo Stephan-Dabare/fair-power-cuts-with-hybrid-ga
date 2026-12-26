@@ -1,0 +1,1230 @@
+const $ = (i) => document.getElementById(i),
+  NS = [0, 1, 2, 3, 4, 5],
+  EV = [0, 1, 2, 3, 4],
+  calm = matchMedia("(prefers-reduced-motion:reduce)");
+const SHARE = DATA.share,
+  KEY = new Set(DATA.essential.map((a) => a - 1)),
+  ALL = SHARE.map((_, i) => i);
+const PRI = [
+  ["Our choice", 50, 30, 20],
+  ["Equal", 33, 33, 33],
+  ["Grid safety first", 70, 20, 10],
+  ["Essential first", 30, 50, 20],
+  ["Fairness first", 30, 20, 50],
+];
+const NAMES = ["Hybrid GA", "Local search", "Smart rota", "Protected rota", "Simple rota"],
+  WEEKS = ["Good", "Typical", "Bad"];
+// The names on the page. The saved runs use the names from the code.
+const LABEL = {
+    "Smart rota": "Smart timetable",
+    "Protected rota": "Protected timetable",
+    "Simple rota": "Simple timetable",
+  },
+  label = (n) => LABEL[n] || n;
+const start0 = {
+  day: 0,
+  pri: 0,
+  method: "Hybrid GA",
+  ev: 0,
+  hr: 2,
+  week: 1,
+  area: null,
+  made: { day: 0, pri: 0 },
+};
+let S = structuredClone(start0),
+  timer = 0,
+  busy = 0,
+  stepOn = 0;
+const num = (x) => Math.round(x).toLocaleString("en-GB"),
+  day = () => DATA.days[S.made.day];
+const at = (first, e) => {
+    const [y, m, d] = first.split("-");
+    return new Date(y, m - 1, +d + e);
+  },
+  date = (e, o) => at(day().first, e).toLocaleDateString("en-GB", o),
+  hour = (h) => 17 + h + ":00";
+const PLUS = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1v8M1 5h8"/></svg>';
+
+/* ---------- plans: a list of 60 areas and 5 dividers becomes 6 lists, one for each hour ---------- */
+const split = (list) => {
+  const hours = [[]];
+  for (const x of list) x > 60 ? hours.push([]) : hours.at(-1).push(x - 1);
+  return hours;
+};
+const plans = DATA.days.map((d) =>
+  d.runs.map((r) => {
+    const lists = {
+      "Hybrid GA": r.hybrid,
+      "Local search": r.local,
+      "Smart rota": d.smart,
+      ...DATA.rotas,
+    };
+    return Object.fromEntries(
+      NAMES.map((n) => [
+        n,
+        { plan: lists[n].map(split), m: r.scores[n], cost: 1 / r.scores[n][3] - 1 },
+      ]),
+    );
+  }),
+);
+const results = () => plans[S.made.day][S.made.pri],
+  plan = () => results()[S.method].plan,
+  need = (e, h, w = S.week) => day().shortage[w][e][h];
+function run(e, h) {
+  const mw = need(e, h),
+    off = [],
+    wait = [];
+  let c = 0;
+  for (const a of plan()[e][h]) {
+    if (c < mw) {
+      off.push(a);
+      c += SHARE[a] * day().forecast[e][h];
+    } else wait.push(a);
+  }
+  return { mw, off, wait, cov: Math.min(c, mw), left: Math.max(mw - c, 0) };
+}
+const tag = (a) => `Area ${a + 1}${KEY.has(a) ? ", essential services" : ""}`;
+const pressed = (list, on) =>
+  list
+    .map((t, i) => `<button type="button" data-i="${i}" aria-pressed="${i === on}">${t}</button>`)
+    .join("");
+const chip = (a, c) =>
+  `<li><button type="button" class="chip ${c}${S.area === a ? " pick" : ""}" data-a="${a}" aria-label="${tag(a)}${c === "cut" ? ", cut" : c === "next" ? ", next in line" : ""}">${KEY.has(a) ? PLUS : ""}${a + 1}</button></li>`;
+
+/* ---------- map ---------- */
+const CX = 600,
+  CY = 362,
+  map = $("map"),
+  world = $("world"),
+  over = $("over"),
+  sel = $("sel");
+world.innerHTML =
+  [230, 460, 690, 920]
+    .map((r) => `<circle class="ring" cx="${CX}" cy="${CY}" r="${r}"/>`)
+    .join("") +
+  MAP.land.map((d) => `<path class="land" d="${d}"/>`).join("") +
+  MAP.parks.map((d) => `<path class="park" d="${d}"/>`).join("") +
+  MAP.areas.map((a, i) => `<path class="a" data-a="${i}" d="${a[0]}"/>`).join("") +
+  MAP.roads.map((d) => `<path class="main" d="${d}"/>`).join("");
+over.innerHTML =
+  ALL.map(
+    (i) =>
+      `<g data-g="${i}"><circle class="edge" r="6"/>${KEY.has(i) ? '<g class="plus"><circle r="9"/><path d="M-4 0h8M0 -4v8"/></g>' : ""}<text>${i + 1}</text></g>`,
+  ).join("") +
+  '<g class="name"><path class="pin" fill-rule="evenodd" d="M8 0a8 8 0 0 1 8 8c0 5.200-4.800 9.300-8 13C4.800 17.300 0 13.200 0 8a8 8 0 0 1 8-8zM8 5a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"/><text>Golden Palms Island</text></g><text class="sea"><tspan x="0">Meridian</tspan><tspan x="0" dy="1.25em">Ocean</tspan></text>';
+const blocks = [...world.querySelectorAll(".a")],
+  boxes = blocks.map((b) => b.getBBox()),
+  low = boxes.map((r) => Math.min(r.width, r.height)),
+  marks = [...over.querySelectorAll("[data-g]")].map((g) => ({
+    g,
+    t: g.querySelector("text"),
+    p: g.querySelector(".plus"),
+    e: g.querySelector(".edge"),
+  }));
+// Camera: the city point shown at the middle of the free space, and the zoom as a logarithm.
+const cam = { x: CX, y: CY, z: 0 },
+  vel = { x: 0, y: 0, z: 0 },
+  goal = { x: CX, y: CY, z: 0 };
+let box = { w: 1, h: 1, l: 0, t: 0, r: 1, b: 1, fit: 1 },
+  raf = 0,
+  last = 0,
+  auto = false,
+  state = [];
+const SPAN = { w: 1130, h: 660 },
+  MAXZ = Math.log(5);
+function measure() {
+  const H = map.getBoundingClientRect();
+  if (!H.width) return;
+  const p = H.width < 500 ? 12 : 24,
+    l = p,
+    r = H.width - p,
+    t = p,
+    b = H.height - p;
+  box = { w: H.width, h: H.height, l, t, r, b, fit: Math.min((r - l) / SPAN.w, (b - t) / SPAN.h) };
+  paint();
+}
+const scale = () => box.fit * Math.exp(cam.z),
+  mid = () => [(box.l + box.r) / 2, (box.t + box.b) / 2];
+const toScreen = (x, y) => {
+  const k = scale(),
+    [mx, my] = mid();
+  return [mx + (x - cam.x) * k, my + (y - cam.y) * k];
+};
+function limits(z) {
+  const k = box.fit * Math.exp(z),
+    dx = Math.max(0, (SPAN.w - (box.r - box.l) / k) / 2),
+    dy = Math.max(0, (SPAN.h - (box.b - box.t) / k) / 2);
+  return { x: [CX - dx, CX + dx], y: [CY - dy, CY + dy] };
+}
+const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
+function paint() {
+  const k = scale(),
+    [mx, my] = mid(),
+    tf = `translate(${mx - cam.x * k} ${my - cam.y * k}) scale(${k})`;
+  world.setAttribute("transform", tf);
+  sel.setAttribute("transform", tf);
+  $("sweep").style.left = mx + (CX - cam.x) * k + "px";
+  $("sweep").style.top = my + (CY - cam.y) * k + "px";
+  const small = k < 0.5,
+    fs = Math.min(17, Math.max(11, k * 19)),
+    deep = cam.z > 0.5;
+  // Names sit in the water, so they never cover an area.
+  const wide = box.w > 500,
+    put = (q, x, y, size) => {
+      const t = over.querySelector(q),
+        [a, b] = toScreen(x, y);
+      t.setAttribute("transform", `translate(${a.toFixed(1)} ${b.toFixed(1)})`);
+      t.setAttribute("font-size", size);
+    };
+  const f = wide ? 19 : 14;
+  put(".name", wide ? 200 : 360, wide ? 38 : -18, f);
+  over
+    .querySelector(".pin")
+    .setAttribute("transform", `translate(${-5.35 * f} ${-0.56 * f}) scale(${f / 19})`);
+  over.querySelector(".name text").setAttribute("x", -4.25 * f);
+  put(".sea", wide ? 1085 : 1075, wide ? 640 : 668, wide ? 16 : 12);
+  marks.forEach((m, i) => {
+    const s = state[i],
+      [x, y] = toScreen(MAP.areas[i][1], MAP.areas[i][2]),
+      pad = 14,
+      L = 0,
+      R = box.w,
+      T = 0,
+      B = box.h,
+      out = x < L || x > R || y < T || y > B,
+      bb = boxes[i],
+      [bx, by] = toScreen(bb.x, bb.y),
+      gone =
+        out &&
+        (bx + bb.width * k < L + 12 || bx > R - 12 || by + bb.height * k < T + 12 || by > B - 12);
+    const showEdge = s === "cut" && gone && cam.z > 0.05;
+    m.e.style.display = showEdge ? "" : "none";
+    const label =
+      !out &&
+      (low[i] * k > fs * (m.p ? 2.6 : 0.95) || S.area === i) &&
+      (s === "cut" || S.area === i || deep || (s === "next" && !small));
+    m.t.style.display = label ? "" : "none";
+    if (m.p) m.p.style.display = showEdge ? "none" : "";
+    const px = showEdge ? Math.min(R - pad, Math.max(L + pad, x)) : x;
+    let py = showEdge ? Math.min(B - pad, Math.max(T + pad, y)) : y;
+    if (showEdge && px > R - 70 && py < 78) py = 78;
+    m.g.setAttribute("transform", `translate(${px.toFixed(1)} ${py.toFixed(1)})`);
+    if (label) m.t.setAttribute("font-size", fs);
+    if (m.p) {
+      const r = small ? 0.72 : 1;
+      m.p.setAttribute(
+        "transform",
+        label ? `translate(0 ${-fs * 0.72}) scale(${r * 0.9})` : `scale(${r})`,
+      );
+      m.t.setAttribute("y", fs * 0.62);
+    }
+  });
+}
+function tick(now) {
+  const dt = clamp((now - last) / 1000, [0.001, 0.032]),
+    w = (2 * Math.PI) / 0.42;
+  last = now;
+  let moving = false;
+  for (const a of ["x", "y", "z"]) {
+    const d = cam[a] - goal[a],
+      c = vel[a] + w * d,
+      e = Math.exp(-w * dt);
+    cam[a] = goal[a] + (d + c * dt) * e;
+    vel[a] = (vel[a] - w * c * dt) * e;
+    if (
+      Math.abs(cam[a] - goal[a]) > (a === "z" ? 0.0006 : 0.05) ||
+      Math.abs(vel[a]) > (a === "z" ? 0.002 : 0.5)
+    )
+      moving = true;
+    else {
+      cam[a] = goal[a];
+      vel[a] = 0;
+    }
+  }
+  paint();
+  raf = moving ? requestAnimationFrame(tick) : 0;
+}
+function go(x, y, z) {
+  goal.z = clamp(z, [0, MAXZ]);
+  const L = limits(goal.z);
+  goal.x = clamp(x, L.x);
+  goal.y = clamp(y, L.y);
+  map.classList.toggle("in", goal.z > 0.05);
+  if (calm.matches) {
+    Object.assign(cam, goal);
+    vel.x = vel.y = vel.z = 0;
+    return paint();
+  }
+  if (!raf) {
+    last = performance.now();
+    raf = requestAnimationFrame(tick);
+  }
+}
+const halt = () => {
+  cancelAnimationFrame(raf);
+  raf = 0;
+  vel.x = vel.y = vel.z = 0;
+};
+// Zoom around a screen point, so the place under the pointer stays there.
+function zoomAt(sx, sy, dz) {
+  const z = clamp(goal.z + dz, [0, MAXZ]),
+    [mx, my] = mid(),
+    k0 = box.fit * Math.exp(goal.z),
+    k1 = box.fit * Math.exp(z);
+  auto = false;
+  go(goal.x + (sx - mx) * (1 / k0 - 1 / k1), goal.y + (sy - my) * (1 / k0 - 1 / k1), z);
+}
+$("zin").onclick = () => zoomAt(...mid(), 0.55);
+$("zout").onclick = () => zoomAt(...mid(), -0.55);
+$("zfit").onclick = () => {
+  auto = false;
+  go(CX, CY, 0);
+};
+map.addEventListener(
+  "wheel",
+  (e) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const r = map.getBoundingClientRect();
+    zoomAt(e.clientX - r.left, e.clientY - r.top, -e.deltaY * 0.008);
+  },
+  { passive: false },
+);
+map.addEventListener("dblclick", (e) => {
+  const r = map.getBoundingClientRect();
+  zoomAt(e.clientX - r.left, e.clientY - r.top, 0.7);
+});
+const fingers = new Map();
+let grab = null,
+  moved = false;
+const band = (v, [a, b], size) => {
+  const o = v < a ? v - a : v > b ? v - b : 0;
+  return o ? clamp(v, [a, b]) + (o * size * 0.55) / (size + 0.55 * Math.abs(o)) : v;
+};
+map.addEventListener("pointerdown", (e) => {
+  fingers.set(e.pointerId, e);
+  moved = false;
+  if (fingers.size === 2) {
+    const [a, b] = [...fingers.values()];
+    halt();
+    grab = { pinch: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: cam.z };
+    moved = true;
+    return;
+  }
+  halt();
+  Object.assign(goal, cam);
+  grab = {
+    sx: e.clientX,
+    sy: e.clientY,
+    x: cam.x,
+    y: cam.y,
+    log: [[e.timeStamp, e.clientX, e.clientY]],
+    on: false,
+  };
+});
+map.addEventListener("pointermove", (e) => {
+  if (!fingers.has(e.pointerId) || !grab) return;
+  fingers.set(e.pointerId, e);
+  if (grab.pinch) {
+    if (fingers.size < 2) return;
+    const [a, b] = [...fingers.values()];
+    cam.z = goal.z = clamp(
+      grab.z + Math.log(Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / grab.pinch),
+      [0, MAXZ],
+    );
+    const L = limits(cam.z);
+    cam.x = goal.x = clamp(cam.x, L.x);
+    cam.y = goal.y = clamp(cam.y, L.y);
+    auto = false;
+    return paint();
+  }
+  const dx = e.clientX - grab.sx,
+    dy = e.clientY - grab.sy;
+  if (!grab.on) {
+    if (Math.hypot(dx, dy) < 8) return;
+    grab.on = true;
+    moved = true;
+    grab.sx = e.clientX;
+    grab.sy = e.clientY;
+    map.setPointerCapture(e.pointerId);
+    map.classList.add("drag");
+    return;
+  }
+  const k = scale(),
+    L = limits(cam.z);
+  cam.x = band(grab.x - dx / k, L.x, 300);
+  cam.y = band(grab.y - dy / k, L.y, 300);
+  grab.log.push([e.timeStamp, e.clientX, e.clientY]);
+  if (grab.log.length > 5) grab.log.shift();
+  paint();
+});
+function drop(e) {
+  if (!fingers.delete(e.pointerId)) return;
+  map.classList.remove("drag");
+  if (grab?.pinch) {
+    if (!fingers.size) grab = null;
+    return go(cam.x, cam.y, cam.z);
+  }
+  if (grab?.on) {
+    const a = grab.log[0],
+      k = scale(),
+      dt = (e.timeStamp - a[0]) / 1000;
+    auto = false;
+    if (dt > 0 && e.timeStamp - grab.log.at(-1)[0] < 80) {
+      vel.x = -(grab.log.at(-1)[1] - a[1]) / dt / k;
+      vel.y = -(grab.log.at(-1)[2] - a[2]) / dt / k;
+    }
+    go(cam.x + vel.x * 0.3, cam.y + vel.y * 0.3, cam.z);
+  } else go(cam.x, cam.y, cam.z);
+  grab = null;
+}
+addEventListener("pointerup", drop);
+addEventListener("pointercancel", drop);
+map.addEventListener("click", (e) => {
+  if (moved) return;
+  const b = e.target.closest(".a");
+  if (!b) {
+    if (S.area !== null) choose(null);
+    return;
+  }
+  const a = +b.dataset.a;
+  choose(S.area === a ? null : a);
+});
+function choose(a, scroll) {
+  stop();
+  S.area = a;
+  if (a !== null) {
+    auto = auto || goal.z < 0.05;
+    go(MAP.areas[a][1], MAP.areas[a][2], Math.max(goal.z, 0.75));
+  } else if (auto) {
+    auto = false;
+    go(CX, CY, 0);
+  }
+  draw();
+  if (scroll && a !== null)
+    $("v-plan").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "start" });
+}
+function ping(i) {
+  if (calm.matches) return;
+  const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  c.setAttribute("class", "ping");
+  c.setAttribute("r", 10);
+  marks[i].g.append(c);
+  c.animate(
+    [
+      { r: "10px", opacity: 0.9 },
+      { r: "40px", opacity: 0 },
+    ],
+    { duration: 700, easing: "cubic-bezier(.2,.7,.3,1)" },
+  ).onfinish = () => c.remove();
+}
+
+/* ---------- plan view ---------- */
+function draw() {
+  const now = run(S.ev, S.hr),
+    old = state;
+  state = ALL.map((a) => (now.off.includes(a) ? "cut" : now.wait.includes(a) ? "next" : ""));
+  blocks.forEach((b, i) => b.setAttribute("class", "a " + state[i]));
+  marks.forEach((m, i) => m.g.setAttribute("class", state[i] + (S.area === i ? " pick" : "")));
+  if (old.length && !$("v-plan").hidden)
+    state.forEach((s, i) => s === "cut" && old[i] !== "cut" && ping(i));
+  sel.toggleAttribute("hidden", S.area === null);
+  sel.style.display = S.area === null ? "none" : "";
+  if (S.area !== null) sel.setAttribute("d", MAP.areas[S.area][0]);
+  $("clock").innerHTML =
+    `<b>${hour(S.hr)}</b><span>${date(S.ev, { weekday: "long", day: "numeric", month: "long" })}</span>`;
+  $("method").firstElementChild.textContent = label(S.method);
+  $("method").setAttribute("aria-label", "Timetable: " + label(S.method));
+  $("week").innerHTML = pressed(
+    WEEKS.map((w) => w + " week"),
+    S.week,
+  );
+  $("info").innerHTML = S.area === null ? hourInfo(now) : areaInfo(S.area);
+  let mw = 0,
+    cov = 0,
+    hrs = 0,
+    key = 0;
+  EV.forEach((e) =>
+    NS.forEach((h) => {
+      const r = run(e, h);
+      mw += r.mw;
+      cov += r.cov;
+      hrs += r.off.length;
+      key += r.off.filter((a) => KEY.has(a)).length;
+    }),
+  );
+  $("totals").innerHTML = [
+    [mw ? Math.floor((100 * cov) / mw + 1e-6) + "%" : "None", "of the shortage covered"],
+    [hrs, "one-hour cuts in 5 evenings"],
+    [key, "of them in essential areas"],
+  ]
+    .map(([b, t]) => `<div><b>${b}</b><span>${b === "None" ? "no shortage" : t}</span></div>`)
+    .join("");
+  $("play").innerHTML = timer
+    ? '<svg viewBox="0 0 20 20"><path d="M6 4h2.5v12H6zM11.500 4H14v12h-2.500z"/></svg>'
+    : '<svg viewBox="0 0 20 20"><path d="M6.500 3.800v12.400L16.500 10z"/></svg>';
+  $("play").setAttribute("aria-label", timer ? "Pause" : "Play the 5 evenings");
+  const top = Math.max(1, ...EV.flatMap((e) => NS.map((h) => need(e, h, 2)))),
+    n = S.ev * 6 + S.hr;
+  $("bars").innerHTML = EV.flatMap((e) =>
+    NS.map((h) => {
+      const v = need(e, h);
+      return `<i class="${e * 6 + h === n ? "on " : ""}${v ? "" : "zero"}" style="--h:${(8 + (92 * v) / top).toFixed(1)}%"></i>`;
+    }),
+  ).join("");
+  $("dates").innerHTML = EV.map(
+    (e) =>
+      `<span class="${e === S.ev ? "on" : ""}">${date(e, innerWidth < 560 ? { weekday: "short" } : { weekday: "short", day: "numeric" })}</span>`,
+  ).join("");
+  const t = $("track");
+  t.setAttribute("aria-valuenow", n);
+  t.setAttribute(
+    "aria-valuetext",
+    `${date(S.ev, { weekday: "long" })} ${hour(S.hr)}, shortage ${num(need(S.ev, S.hr))} MW, ${now.off.length} areas cut`,
+  );
+  if (!scrub) slide(n);
+  $("rhead").textContent = `${date(S.ev, { weekday: "long" })}'s timetable`;
+  $("eve2").innerHTML = pressed(
+    EV.map((e) => date(e, { weekday: innerWidth < 700 ? "short" : "long" })),
+    S.ev,
+  );
+  $("rota").innerHTML = NS.map((h) => {
+    const r = run(S.ev, h);
+    return `<div class="hrrow ${h === S.hr ? "now" : ""}"><b>${hour(h)}</b><ul class="chips">${r.off.map((a) => chip(a, "cut")).join("")}${r.wait.map((a) => chip(a, "")).join("")}</ul><span class="note">${r.mw ? num(r.mw) + " MW short" : "No shortage"}</span></div>`;
+  }).join("");
+  paint();
+  drawForecast();
+  drawGA();
+}
+function hourInfo(n) {
+  const head = n.mw
+    ? `<b>${n.off.length}</b><span>${n.off.length === 1 ? "area" : "areas"} without power</span>`
+    : `<b>0</b><span>areas without power</span>`;
+  const left = !n.mw
+    ? "Nothing to cover"
+    : n.left > 0.5
+      ? `${num(n.left)} MW not covered`
+      : "All covered";
+  return `<div class="big">${head}</div><div><div class="top"><span class="note">Shortage</span><strong>${num(n.mw)} MW</strong></div><div class="meter"><i style="width:${n.mw ? (100 * n.cov) / n.mw : 0}%"></i></div><span class="note">${left}</span></div><div><span class="note">Order of cuts</span><ul class="chips" id="order">${n.off.map((a) => chip(a, "cut")).join("")}${n.wait.map((a) => chip(a, "next")).join("")}</ul></div>`;
+}
+function areaInfo(a) {
+  let total = 0;
+  const rows = EV.map((e) => {
+    const h = NS.find((h) => plan()[e][h].includes(a)),
+      cut = run(e, h).off.includes(a);
+    total += cut;
+    return `<li class="${cut ? "off" : "ok"}"><button type="button" data-go="${e * 6 + h}"><span>${date(e, { weekday: "long" })}</span><strong>${cut ? `${hour(h)} to ${hour(h + 1)}` : "Power stays on"}</strong></button></li>`;
+  }).join("");
+  return `<div><div class="top"><h3>Area ${a + 1}</h3><button type="button" class="quiet" id="back" style="font-size:15px;min-height:40px">Close</button></div><p class="note" style="margin-top:4px">${KEY.has(a) ? "Essential services, " : ""}${(SHARE[a] * 100).toFixed(1)}% of the power used</p></div><div class="big"><b>${total}</b><span>${total === 1 ? "hour" : "hours"} without power</span></div><ul class="eves">${rows}</ul>`;
+}
+
+/* ---------- timeline ---------- */
+let scrub = null,
+  hx = 0,
+  hv = 0,
+  ht = 0,
+  hraf = 0,
+  hlast = 0;
+const cell = () => $("track").clientWidth / 30,
+  place = () => {
+    $("head").style.width = cell() + "px";
+    $("head").style.transform = `translateX(${hx}px)`;
+  };
+function slide(n, jump) {
+  ht = n * cell();
+  if (jump || calm.matches || !hlast) {
+    hx = ht;
+    hv = 0;
+    hlast = 1;
+    return place();
+  }
+  if (!hraf) {
+    hlast = performance.now();
+    hraf = requestAnimationFrame(slideTick);
+  }
+}
+function slideTick(now) {
+  const dt = clamp((now - hlast) / 1000, [0.001, 0.032]),
+    w = (2 * Math.PI) / 0.3,
+    d = hx - ht,
+    c = hv + w * d,
+    e = Math.exp(-w * dt);
+  hlast = now;
+  hx = ht + (d + c * dt) * e;
+  hv = (hv - w * c * dt) * e;
+  const m = Math.abs(hx - ht) > 0.2 || Math.abs(hv) > 2;
+  if (!m) {
+    hx = ht;
+    hv = 0;
+  }
+  place();
+  hraf = m ? requestAnimationFrame(slideTick) : 0;
+}
+function setHour(n) {
+  if (n === S.ev * 6 + S.hr) return;
+  S.ev = Math.floor(n / 6);
+  S.hr = n % 6;
+  draw();
+}
+const track = $("track"),
+  follow = (e) => {
+    const r = track.getBoundingClientRect(),
+      x = clamp(e.clientX - r.left, [0, r.width - 1]);
+    hx = clamp(x - cell() / 2, [0, r.width - cell()]);
+    place();
+    setHour(Math.floor(x / cell()));
+  };
+track.addEventListener("pointerdown", (e) => {
+  stop();
+  cancelAnimationFrame(hraf);
+  hraf = 0;
+  hv = 0;
+  scrub = e.pointerId;
+  track.setPointerCapture(e.pointerId);
+  follow(e);
+});
+track.addEventListener("pointermove", (e) => {
+  if (scrub === e.pointerId) follow(e);
+});
+const endScrub = () => {
+  if (scrub === null) return;
+  scrub = null;
+  slide(S.ev * 6 + S.hr);
+};
+track.addEventListener("pointerup", endScrub);
+track.addEventListener("pointercancel", endScrub);
+track.addEventListener("keydown", (e) => {
+  const n = S.ev * 6 + S.hr,
+    k = {
+      ArrowRight: n + 1,
+      ArrowUp: n + 1,
+      ArrowLeft: n - 1,
+      ArrowDown: n - 1,
+      PageUp: n + 6,
+      PageDown: n - 6,
+      Home: 0,
+      End: 29,
+    }[e.key];
+  if (k === undefined) return;
+  e.preventDefault();
+  stop();
+  setHour(clamp(k, [0, 29]));
+});
+function stop() {
+  if (timer) {
+    clearInterval(timer);
+    timer = 0;
+    draw();
+  }
+}
+$("play").onclick = () => {
+  if (timer) return stop();
+  if (S.ev * 6 + S.hr === 29) S.ev = S.hr = 0;
+  timer = setInterval(() => {
+    const n = S.ev * 6 + S.hr;
+    n < 29 ? setHour(n + 1) : stop();
+  }, 1000);
+  draw();
+};
+
+/* ---------- charts ---------- */
+const rowsOf = (list, show, max = Math.max(...list.map((r) => r[1]))) =>
+  `<div class="rows">` +
+  list
+    .map(
+      ([n, v, t]) =>
+        `<div class="row ${n === "Hybrid GA" ? "us" : ""}"><span>${label(n)}</span><span>${t || show(v)}</span><i style="width:${(100 * v) / max}%"></i></div>`,
+    )
+    .join("") +
+  "</div>";
+const gene = (x, c = "") => `<span class="gene ${c}">${x}</span>`,
+  line = (name, list, on = []) =>
+    `<div class="gr"><span>${name}</span>${list.map((x, i) => gene(x === null ? "" : x, x === null ? "none" : on.includes(i) ? "mark" : "")).join("")}</div>`;
+// The crossover example from the lecture: keep a section of parent 1, then fill up in the order of parent 2.
+const P1 = [9, 3, 7, 1, 6, 2, 8, 4, 5],
+  P2 = [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  A = 3,
+  B = 7;
+const child = (() => {
+  const keep = P1.slice(A, B),
+    rest = [...P2.slice(B), ...P2.slice(0, B)].filter((x) => !keep.includes(x)),
+    out = P1.map(() => 0);
+  keep.forEach((x, i) => (out[A + i] = x));
+  rest.forEach((x, i) => (out[(B + i) % 9] = x));
+  return out;
+})();
+const swap = (l, a, b) => l.map((x, i) => (i === a ? l[b] : i === b ? l[a] : x)),
+  dots = (f) =>
+    `<div class="dots">${Array.from({ length: 20 }, (_, i) => `<i class="${f(i)}"></i>`).join("")}</div>`;
+const STEPS = [
+  [
+    "Initialisation",
+    "Start with 20 timetables: 3 made by simple rules, like the smart timetable, and 17 random.",
+    () => dots((i) => (i < 3 ? "hi" : "")),
+  ],
+  [
+    "Fitness evaluation",
+    "Test each timetable on 300 possible weeks. A low cost gives a high fitness.",
+    () => `<p class="formula">Fitness = 1 / (1 + cost)</p>`,
+  ],
+  [
+    "Local search",
+    "Take the best timetable and try 200 small changes. Keep a change if the fitness does not drop.",
+    () => line("Before", child, [1, 7]) + line("After", swap(child, 1, 7), [1, 7]),
+  ],
+  [
+    "Parent selection",
+    "A tournament picks 5 timetables at random, and the best of them becomes a parent.",
+    () => dots((i) => (i === 8 ? "hi" : [2, 11, 15, 17].includes(i) ? "mid" : "")),
+  ],
+  [
+    "Crossover",
+    "Order crossover keeps a section of parent 1 and fills in the rest in parent 2's order. It is used 62% of the time.",
+    () =>
+      line("Parent 1", P1, [3, 4, 5, 6]) +
+      line("Parent 2", P2) +
+      line("Child", child, [3, 4, 5, 6]),
+  ],
+  [
+    "Mutation",
+    "Swap two genes, or move one. This happens to 45% of the children.",
+    () => line("Before", child, [2, 5]) + line("After", swap(child, 2, 5), [2, 5]),
+  ],
+  [
+    "Survivor selection",
+    "The best 2 always stay (elitism), and 18 children replace the rest.",
+    () => dots((i) => (i < 2 ? "hi" : "mid")),
+  ],
+  [
+    "Termination",
+    "Stop after 23 generations, when about 5,000 timetables have been tried. The best one is the answer.",
+    () =>
+      `<p class="formula">23 generations</p><div class="meter"><i style="width:100%"></i></div>`,
+  ],
+];
+function drawSteps() {
+  $("steps").innerHTML = STEPS.map(
+    ([n], i) =>
+      `<button type="button" data-i="${i}" aria-pressed="${i === stepOn}"><span>${i + 1}</span>${n}</button>`,
+  ).join("");
+  const [, say, pic] = STEPS[stepOn];
+  $("step").innerHTML =
+    `<p class="say2">${say}</p><div class="pic" aria-hidden="true">${pic()}</div>`;
+}
+function drawGA() {
+  if ($("v-ga").hidden) return;
+  const res = results(),
+    e = S.ev,
+    off = new Set(NS.flatMap((h) => run(e, h).off)),
+    name = label(S.method);
+  $("eve4").innerHTML = pressed(
+    EV.map((e) => date(e, { weekday: "short" })),
+    e,
+  );
+  $("genes").innerHTML = plan()
+    [e].map(
+      (l, h) =>
+        `<li><h4>${hour(h)}</h4><div>${l.map((a) => `<span class="gene ${off.has(a) ? "cut" : ""}" data-tip="${tag(a)}. ${off.has(a) ? "Cut" : "In line"} at ${hour(h)}">${a + 1}</span>`).join("")}${h < 5 ? `<span class="gene div" role="img" aria-label="Divider" data-tip="Divider: ${hour(h + 1)} comes next"><svg viewBox="0 0 16 16"><path d="M2.500 8h8M7 4.500L10.500 8 7 11.500M13.500 3v10"/></svg></span>` : ""}</div></li>`,
+    )
+    .join("");
+  $("cutkey").textContent = `Cut in a ${WEEKS[S.week].toLowerCase()} week`;
+  const w = PRI[S.made.pri].slice(1).map((x) => (x === 33 ? 1 / 3 : x / 100)),
+    me = res[S.method].m,
+    base = res["Simple rota"].m,
+    part = [0, 1, 2].map((i) => me[i] / base[i]),
+    cost = part.reduce((t, x, i) => t + w[i] * x, 0),
+    fitOf = (n) => 1 / (1 + res[n].m.slice(0, 3).reduce((t, x, i) => t + (w[i] * x) / base[i], 0)),
+    d = (x) => x.toFixed(3);
+  $("calc").innerHTML =
+    `<span class="eyebrow">Fitness function</span><h3>Fitness of the ${S.method === "Hybrid GA" ? "hybrid GA's timetable" : S.method === "Local search" ? "local search timetable" : name.toLowerCase()}</h3><div class="scroll"><table><thead><tr><th>Goal</th><th>This one</th><th>Simple</th><th>Ratio</th><th>Weight</th></tr></thead><tbody>${[
+      ["Shortage not covered, MWh", num],
+      ["Hours cut in essential areas", (x) => x.toFixed(1)],
+      ["Unfairness between areas", (x) => x.toFixed(2)],
+    ]
+      .map(
+        ([t, f], i) =>
+          `<tr><th>${t}</th><td>${f(me[i])}</td><td>${f(base[i])}</td><td>${d(part[i])}</td><td>${w[i].toFixed(2)}</td></tr>`,
+      )
+      .join(
+        "",
+      )}</tbody></table></div><div class="sum"><div><span>Cost =</span> ${part.map((x, i) => `${w[i].toFixed(2)} × ${d(x)}`).join(" + ")} <span>=</span> <b>${d(cost)}</b></div><div class="formula"><span>Fitness = 1 / (1 + ${d(cost)}) =</span> ${d(1 / (1 + cost))}</div></div>`;
+  const order = [...NAMES].sort((a, b) => fitOf(b) - fitOf(a)),
+    max = fitOf(order[0]);
+  $("cost").innerHTML =
+    `<div class="rows">${order.map((n) => `<button type="button" class="row ${n === "Hybrid GA" ? "us" : ""}" data-n="${n}" aria-pressed="${n === S.method}"><span>${label(n)}</span><span>${d(fitOf(n))}</span><i style="width:${(100 * fitOf(n)) / max}%"></i></button>`).join("")}</div>`;
+  drawHistory();
+}
+function frame(id, min, max, step, unit, show = num) {
+  const s = $(id),
+    W = s.clientWidth,
+    H = s.clientHeight,
+    L = W < 500 ? 44 : 56,
+    B = H - 28,
+    y = (v) => B - ((B - 26) * (v - min)) / (max - min);
+  let o = "";
+  for (let i = 0; min + i * step < max + step / 2; i++) {
+    const v = min + i * step;
+    o += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end">${show(v)}</text>`;
+  }
+  return { s, W, H, L, B, y, o: o + `<text x="0" y="10">${unit}</text>` };
+}
+function drawForecast() {
+  if ($("v-forecast").hidden) return;
+  const {
+      shortage: [low, typ, bad],
+      demand: [dl, dh],
+      forecast,
+    } = day(),
+    e = S.ev,
+    name = date(e, { weekday: "long" }),
+    top = (a) => a.indexOf(Math.max(...a)),
+    mw = (x) => num(x) + "\u00a0MW";
+  const d = top(forecast[e]),
+    t = top(typ[e]),
+    b = top(bad[e]),
+    most = Math.max(...forecast.flat()),
+    worst = Math.max(...bad.flat());
+  $("eve3").innerHTML = pressed(
+    EV.map((e) => date(e, { weekday: innerWidth < 700 ? "short" : "long" })),
+    e,
+  );
+  $("fhead").textContent = `${name}'s forecast`;
+  $("dsay").innerHTML =
+    `Most power is needed at <b>${hour(d)}</b>, about <b>${mw(forecast[e][d])}</b>.`;
+  $("ssay").innerHTML =
+    (typ[e][t] > 0
+      ? `Up to <b>${mw(typ[e][t])}</b> in a typical week`
+      : "Nothing in a typical week") + `, and up to <b>${mw(bad[e][b])}</b> in a bad week.`;
+  const col = (h, big, tip, bars) =>
+    `<div class="col ${big ? "big1" : ""}" data-tip="${name} ${hour(h)}. ${tip}"><div class="bar">${bars}</div><span>${hour(h)}</span></div>`;
+  $("dcols").innerHTML = NS.map((h) =>
+    col(
+      h,
+      h === d,
+      `About ${num(forecast[e][h])} MW needed`,
+      `<b>${num(forecast[e][h])}</b><i class="need" style="height:${(82 * forecast[e][h]) / most}%"></i>`,
+    ),
+  ).join("");
+  $("scols").innerHTML = NS.map((h) =>
+    col(
+      h,
+      h === t,
+      `${num(typ[e][h])} MW missing in a typical week, ${num(bad[e][h])} MW in a bad week`,
+      `<b>${num(bad[e][h])}</b><i class="extra" style="height:${(82 * (bad[e][h] - typ[e][h])) / worst}%"></i><i class="typ" style="height:${(82 * typ[e][h]) / worst}%">${typ[e][h] / worst > 0.12 ? `<em>${num(typ[e][h])}</em>` : ""}</i>`,
+    ),
+  ).join("");
+  $("sure").textContent =
+    "Shortage in MW. The top number is a typical week (the middle one), and the lower number is a bad week (worse than 9 out of 10).";
+  $("ftable").innerHTML =
+    `<table><thead><tr><th>Evening</th>${NS.map((h) => `<th>${hour(h)}</th>`).join("")}</tr></thead><tbody>${EV.map((e) => `<tr><th>${date(e, { weekday: "long" })}</th>${NS.map((h) => `<td>${num(typ[e][h])}<br><span class="note">${num(bad[e][h])}</span></td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function drawHistory() {
+  if ($("v-ga").hidden) return;
+  if (!$("hist").clientWidth) return requestAnimationFrame(drawHistory);
+  const hist = day().runs[S.made.pri].history,
+    n = hist.length - 1,
+    lo = Math.floor(10 * Math.min(...hist.map((p) => p[2]))) / 10,
+    hi = Math.ceil(10 * hist[n][1]) / 10,
+    f = frame("hist", lo, hi, 0.1, "Fitness", (v) => v.toFixed(1)),
+    R = f.W - 92,
+    x = (t) => f.L + ((R - f.L) * t) / n,
+    cw = (R - f.L) / n;
+  const path = (i, s) =>
+      `<polyline fill="none" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round" ${s} points="${hist.map((p, g) => x(g) + "," + f.y(p[i])).join(" ")}"/>`,
+    end = hist[n],
+    apart = Math.max(0, 34 - (f.y(end[2]) - f.y(end[1]))) / 2;
+  f.s.innerHTML =
+    f.o +
+    [0, 5, 10, 15, 20, n]
+      .filter((t) => f.W > 500 || t % 10 === 0 || t === n)
+      .filter((t) => t !== 20 || f.W > 500)
+      .map((t) => `<text x="${x(t)}" y="${f.H - 4}" text-anchor="middle">${t}</text>`)
+      .join("") +
+    `<text x="${f.W}" y="${f.H - 4}" text-anchor="end">generation</text>` +
+    path(2, 'stroke="var(--soft)" stroke-dasharray="1 6"') +
+    path(1, 'stroke="var(--ink)"') +
+    `<text class="k" x="${R + 12}" y="${f.y(end[1]) + 4 - apart}">Best ${end[1].toFixed(2)}</text><text x="${R + 12}" y="${f.y(end[2]) + 4 + apart}">Average</text>` +
+    hist
+      .map(
+        (p, g) =>
+          `<rect class="hit" rx="6" x="${x(g) - cw / 2}" y="18" width="${cw}" height="${f.B - 18}" data-tip="Generation ${g}. Best ${p[1].toFixed(3)}, average ${p[2].toFixed(3)}"/>`,
+      )
+      .join("");
+}
+addEventListener("pointermove", (e) => {
+  const h = e.target.closest?.("[data-tip]"),
+    a = !grab && e.pointerType === "mouse" && e.target.closest?.("#map .a"),
+    t = $("tip");
+  const s = a
+    ? `${tag(+a.dataset.a)}${{ cut: ". Cut now", next: ". Next in line" }[state[+a.dataset.a]] || ""}`
+    : h?.dataset.tip;
+  if (!s) {
+    t.style.opacity = 0;
+    return;
+  }
+  t.textContent = s;
+  t.style.opacity = 1;
+  const w = t.offsetWidth,
+    x = clamp(e.clientX - w / 2, [8, innerWidth - w - 8]);
+  t.style.transform = `translate(${x}px,${Math.max(8, e.clientY - t.offsetHeight - 16)}px)`;
+});
+
+/* ---------- new plan ---------- */
+function form() {
+  $("days").innerHTML = DATA.days
+    .map((d, i) => [d.first, i])
+    .sort()
+    .map(
+      ([f, i]) =>
+        `<button type="button" data-i="${i}" aria-pressed="${i === S.day}">${at(f, 0).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</button>`,
+    )
+    .join("");
+  $("pris").innerHTML = PRI.map(
+    ([n, ...v], i) =>
+      `<button type="button" data-i="${i}" aria-pressed="${i === S.pri}" aria-label="${n}: safety ${v[0]}, essential ${v[1]}, fairness ${v[2]}"><span>${n}</span><span class="mix">${v.map((x) => `<i style="flex:${x}">${x}</i>`).join("")}</span></button>`,
+  ).join("");
+}
+function pop(on) {
+  if (!on && busy) return;
+  $("pop").classList.toggle("open", on);
+  $("new").setAttribute("aria-expanded", on);
+  if (on) {
+    form();
+    $("days").querySelector("[aria-pressed=true]").focus({ preventScroll: true });
+  } else {
+    S.day = S.made.day;
+    S.pri = S.made.pri;
+  }
+}
+$("new").onclick = () => pop(!$("pop").classList.contains("open"));
+$("cancel").onclick = () => {
+  pop(false);
+  $("new").focus();
+};
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if ($("pop").classList.contains("open")) {
+    pop(false);
+    $("new").focus();
+  } else if (S.area !== null) choose(null);
+});
+addEventListener("pointerdown", (e) => {
+  if ($("pop").classList.contains("open") && !e.target.closest("#pop,#new")) pop(false);
+});
+$("days").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) {
+    S.day = +b.dataset.i;
+    form();
+    focus(`#days [data-i="${S.day}"]`);
+  }
+};
+$("pris").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) {
+    S.pri = +b.dataset.i;
+    form();
+    $("pris").children[S.pri].focus();
+  }
+};
+$("make").onclick = () => {
+  if (busy) return;
+  stop();
+  busy = 1;
+  S.area = null;
+  auto = false;
+  location.hash = "plan";
+  scrollTo({ top: 0 });
+  go(CX, CY, 0);
+  draw();
+  $("form").hidden = true;
+  $("work").hidden = false;
+  $("new").disabled = true;
+  $("sweep").classList.add("on");
+  const made = { day: S.day, pri: S.pri },
+    hist = DATA.days[made.day].runs[made.pri].history,
+    lo = hist[0][1],
+    hi = hist.at(-1)[1];
+  let g = 0;
+  const done = () => {
+    busy = 0;
+    $("form").hidden = false;
+    $("work").hidden = true;
+    $("new").disabled = false;
+    $("sweep").classList.remove("on");
+  };
+  const step = () => {
+    const best = hist[g++][1];
+    $("gen").textContent =
+      `Generation ${g - 1} of ${hist.length - 1}. Best fitness ${best.toFixed(3)}`;
+    $("curve").innerHTML =
+      `<path d="M0 109H330" stroke="var(--line)" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${hist
+        .slice(0, g)
+        .map((p, i) => (i * 330) / (hist.length - 1) + "," + (104 - (98 * (p[1] - lo)) / (hi - lo)))
+        .join(" ")}"/>`;
+    if (g < hist.length) return setTimeout(step, 130);
+    setTimeout(() => {
+      done();
+      S.made = made;
+      S.method = "Hybrid GA";
+      S.ev = 0;
+      S.hr = 2;
+      pop(false);
+      state = ALL.map(() => "");
+      draw();
+    }, 350);
+  };
+  step();
+};
+
+/* ---------- light and dark ---------- */
+// The switch shows where it goes: a sun in dark mode, a moon in light mode. The choice is remembered in this browser.
+const root = document.documentElement,
+  night = matchMedia("(prefers-color-scheme:dark)");
+const looks = () => root.dataset.look || root.dataset.theme || (night.matches ? "dark" : "light");
+function showLook() {
+  const b = $("look"),
+    now = looks();
+  b.dataset.now = now;
+  b.setAttribute(
+    "aria-label",
+    (b.title = now === "dark" ? "Switch to light mode" : "Switch to dark mode"),
+  );
+}
+try {
+  const saved = localStorage.getItem("look");
+  if (saved === "light" || saved === "dark") root.dataset.look = saved;
+} catch {}
+$("look").onclick = () => {
+  const next = looks() === "dark" ? "light" : "dark",
+    set = () => {
+      root.dataset.look = next;
+      showLook();
+    };
+  try {
+    localStorage.setItem("look", next);
+  } catch {}
+  document.startViewTransition ? document.startViewTransition(set) : set();
+};
+night.addEventListener("change", showLook);
+new MutationObserver(showLook).observe(root, { attributeFilter: ["data-theme"] });
+showLook();
+
+/* ---------- wiring ---------- */
+function view() {
+  const h = location.hash.slice(1),
+    v = h === "compare" ? "ga" : ["plan", "forecast", "ga", "results"].includes(h) ? h : "plan";
+  document.querySelectorAll("main>section").forEach((s) => (s.hidden = s.id !== "v-" + v));
+  document
+    .querySelectorAll("header nav a")
+    .forEach((a) =>
+      a.hash === "#" + v
+        ? a.setAttribute("aria-current", "page")
+        : a.removeAttribute("aria-current"),
+    );
+  if (v !== "plan") stop();
+  draw();
+  if (v === "plan") {
+    measure();
+    slide(S.ev * 6 + S.hr, true);
+  }
+}
+const pc = (v) => v + "%";
+$("sr").innerHTML = rowsOf(
+  [
+    ["Local search", 70, "70%"],
+    ["Hybrid GA", 70, "70%"],
+    ["Plain GA", 69.5, "69.5%"],
+  ],
+  pc,
+  100,
+);
+$("mbf").innerHTML = rowsOf(
+  [
+    ["Local search", 0.76],
+    ["Hybrid GA", 0.758],
+    ["Plain GA", 0.755],
+    ["Smart rota", 0.693],
+  ],
+  (v) => v.toFixed(3),
+  1,
+);
+$("tiny1").innerHTML = rowsOf(
+  [
+    ["Hybrid GA", 26],
+    ["Plain GA", 20],
+    ["Local search", 15.5],
+  ],
+  (v) => v.toFixed(1) + "%",
+  50,
+);
+$("tiny2").innerHTML = rowsOf(
+  [
+    ["Plain GA", 36.6],
+    ["Hybrid GA", 30.5],
+    ["Local search", 20.9],
+  ],
+  (v) => v.toFixed(1) + "%",
+  50,
+);
+$("real").innerHTML = rowsOf(
+  [
+    ["Smart rota", 0.56],
+    ["Local search", 0.63],
+    ["Hybrid GA", 0.74],
+    ["Simple rota", 1],
+  ],
+  (v) => v.toFixed(2),
+);
+drawSteps();
+$("steps").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) {
+    stepOn = +b.dataset.i;
+    drawSteps();
+    focus(`#steps [data-i="${stepOn}"]`);
+  }
+};
+const focus = (q) => document.querySelector(q)?.focus({ preventScroll: true });
+// Plan menu: the button keeps its place, and the list opens from it.
+const ABOUT = {
+  "Hybrid GA": "GA plus local search",
+  "Local search": "Improves one timetable",
+  "Smart rota": "Rule: fill the neediest hour",
+  "Protected rota": "Simple, with essential areas last",
+  "Simple rota": "Areas take turns in order",
+};
+let on = 0;
+const menu = $("menu"),
+  mark = (i) => {
+    on = (i + NAMES.length) % NAMES.length;
+    [...menu.children].forEach((l, k) => l.classList.toggle("at", k === on));
+    menu.setAttribute("aria-activedescendant", "opt" + on);
+  };
+function openMenu(yes, back) {
+  menu.classList.toggle("open", yes);
+  $("method").setAttribute("aria-expanded", yes);
+  if (yes) {
+    menu.innerHTML = NAMES.map(
+      (n, i) =>
+        `<li id="opt${i}" role="option" data-i="${i}" aria-selected="${n === S.method}">${label(n)}<small>${ABOUT[n]}</small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.500 3.500L13 4.500"/></svg></li>`,
+    ).join("");
+    mark(NAMES.indexOf(S.method));
+    menu.focus({ preventScroll: true });
+  } else if (back) $("method").focus({ preventScroll: true });
+}
+const pickPlan = (i) => {
+  S.method = NAMES[i];
+  openMenu(false, true);
+  draw();
+};
+$("method").onclick = () => openMenu(!menu.classList.contains("open"), true);
+$("method").onkeydown = (e) => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    openMenu(true);
+  }
+};
+menu.onclick = (e) => {
+  const l = e.target.closest("li");
+  if (l) pickPlan(+l.dataset.i);
+};
+menu.onpointermove = (e) => {
+  const l = e.target.closest("li");
+  if (l && +l.dataset.i !== on) mark(+l.dataset.i);
+};
+menu.onkeydown = (e) => {
+  const k = e.key;
+  if (k === "ArrowDown") mark(on + 1);
+  else if (k === "ArrowUp") mark(on - 1);
+  else if (k === "Home") mark(0);
+  else if (k === "End") mark(-1);
+  else if (k === "Enter" || k === " ") pickPlan(on);
+  else if (k === "Escape") {
+    e.stopPropagation();
+    openMenu(false, true);
+  } else if (k === "Tab") return openMenu(false, true);
+  else return;
+  e.preventDefault();
+};
+addEventListener("pointerdown", (e) => {
+  if (menu.classList.contains("open") && !e.target.closest(".pickm")) openMenu(false);
+});
+$("week").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) {
+    S.week = +b.dataset.i;
+    draw();
+    focus(`#week [data-i="${S.week}"]`);
+  }
+};
+$("eve2").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) {
+    stop();
+    setHour(+b.dataset.i * 6 + S.hr);
+    focus(`#eve2 [data-i="${S.ev}"]`);
+  }
+};
+$("eve3").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) {
+    stop();
+    setHour(+b.dataset.i * 6 + S.hr);
+    focus(`#eve3 [data-i="${S.ev}"]`);
+  }
+};
+$("info").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "back") return choose(null);
+  if (b.dataset.go) {
+    stop();
+    return setHour(+b.dataset.go);
+  }
+  choose(+b.dataset.a);
+  focus("#back");
+};
+$("rota").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) choose(+b.dataset.a, true);
+};
+$("eve4").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) {
+    stop();
+    setHour(+b.dataset.i * 6 + S.hr);
+    focus(`#eve4 [data-i="${S.ev}"]`);
+  }
+};
+$("cost").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) {
+    S.method = b.dataset.n;
+    draw();
+    focus(`#cost [data-n="${S.method}"]`);
+  }
+};
+addEventListener("hashchange", () => {
+  view();
+  scrollTo(0, 0);
+});
+let sized = 0;
+new ResizeObserver(() => {
+  const w = innerWidth + "x" + map.clientHeight + "x" + $("dock").offsetHeight;
+  if (w === sized) return;
+  sized = w;
+  if (!$("v-plan").hidden) {
+    measure();
+    const L = limits(goal.z);
+    if (!raf) {
+      cam.x = goal.x = clamp(goal.x, L.x);
+      cam.y = goal.y = clamp(goal.y, L.y);
+      paint();
+    }
+    slide(S.ev * 6 + S.hr, true);
+  }
+  drawForecast();
+  drawHistory();
+}).observe(document.body);
+view();

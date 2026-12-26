@@ -69,3 +69,6 @@ def run(settings: RunSettings):
             "fitness": fitness(plan),
         }
     return {"timetables": timetables, "history": history.to_dict("list")}
+
+
+app.frontend("/", directory="frontend")

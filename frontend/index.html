@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Power Share</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="glass">
+      <h1>
+        <svg viewBox="322 322 1288 1288" aria-hidden="true">
+          <path
+            fill="var(--logo)"
+            d="M730 644H884L565 1105H831L787 1232H322ZM986 909H1212L765 1546L945 1023H720Z"
+          />
+          <path
+            fill="var(--logo-ink)"
+            d="M1167 387L986 909L720 1023ZM1145 699H1610L1202 1288H1048L1367 827H1100Z"
+          /></svg
+        >Power Share
+      </h1>
+      <nav class="seg" aria-label="Views">
+        <a href="#plan">Plan</a><a href="#forecast">Forecast</a><a href="#ga">GA</a
+        ><a href="#results">Results</a>
+      </nav>
+      <button id="look" type="button">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"
+          /></svg
+        ><svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 14.500A8.300 8.300 0 0 1 9.500 4 8.300 8.300 0 1 0 20 14.500z" />
+        </svg>
+      </button>
+      <button class="go" id="new" aria-expanded="false" aria-controls="pop">Run GA</button>
+    </header>
+
+    <div id="pop" class="glass" role="dialog" aria-label="GA settings">
+      <div id="form">
+        <h3>GA settings</h3>
+        <fieldset>
+          <legend>First evening</legend>
+          <div class="seg" id="days"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Weights (%)</legend>
+          <div class="key">
+            <span><i style="background: var(--ink)"></i>Grid safety</span
+            ><span><i style="background: light-dark(#8a8c94, #a4a6ae)"></i>Essential services</span
+            ><span><i style="background: light-dark(#d3d5da, #4c4f57)"></i>Fairness</span>
+          </div>
+          <div class="opts" id="pris"></div>
+        </fieldset>
+        <div class="acts">
+          <button class="quiet" id="cancel">Cancel</button><button class="go" id="make">Run</button>
+        </div>
+      </div>
+      <div id="work" hidden>
+        <h3>Search in progress</h3>
+        <svg id="curve" viewBox="0 0 330 110" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <p class="note" id="gen" role="status"></p>
+      </div>
+    </div>
+
+    <main>
+      <section id="v-plan">
+        <div class="stage" id="stage">
+          <div class="left">
+            <div class="card mapcard">
+              <div class="maphead">
+                <div id="legend" class="key">
+                  <span><i style="background: var(--cut)"></i>Cut now</span
+                  ><span><i style="background: var(--next)"></i>Next in line</span
+                  ><span
+                    ><svg viewBox="0 0 18 18">
+                      <circle cx="9" cy="9" r="9" fill="var(--ink)" />
+                      <path d="M5 9h8M9 5v8" stroke="var(--bg)" stroke-width="2" /></svg
+                    >Essential services</span
+                  >
+                </div>
+                <div class="tools">
+                  <button id="zin" aria-label="Zoom in">
+                    <svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" /></svg></button
+                  ><button id="zout" aria-label="Zoom out">
+                    <svg viewBox="0 0 20 20"><path d="M4 10h12" /></svg></button
+                  ><button id="zfit" aria-label="Show the whole island">
+                    <svg viewBox="0 0 20 20">
+                      <path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="view">
+                <svg
+                  id="map"
+                  role="img"
+                  aria-label="Map of Golden Palms Island and its 60 areas, in the Meridian Ocean. The same information is in the cut order below."
+                >
+                  <g id="world"></g>
+                  <path id="sel" hidden></path>
+                  <g id="over"></g>
+                </svg>
+                <div id="sweep"></div>
+                <svg id="north" viewBox="0 0 46 56" role="img" aria-label="North is up">
+                  <path class="halo" d="M23 22L32 47L23 41.500L14 47Z" />
+                  <text x="23" y="18">N</text>
+                  <path d="M23 22L32 47L23 41.500Z" fill="var(--ink)" />
+                  <path
+                    d="M23 22L14 47L23 41.500Z"
+                    fill="none"
+                    stroke="var(--ink)"
+                    stroke-width="1.600"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div id="dock" class="card">
+              <button class="play" id="play"></button>
+              <div id="clock" aria-live="polite"><b></b><span></span></div>
+              <div
+                id="track"
+                role="slider"
+                tabindex="0"
+                aria-label="Hour"
+                aria-valuemin="0"
+                aria-valuemax="29"
+              >
+                <div id="head"></div>
+                <div id="bars"></div>
+                <div id="dates"></div>
+              </div>
+            </div>
+          </div>
+          <aside id="side" class="card">
+            <div class="top">
+              <span class="note">Timetable</span>
+              <div class="pickm">
+                <button
+                  type="button"
+                  id="method"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-controls="menu"
+                >
+                  <span></span
+                  ><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg>
+                </button>
+                <ul id="menu" role="listbox" aria-label="Timetable" tabindex="-1"></ul>
+              </div>
+            </div>
+            <div class="seg" id="week" role="group" aria-label="How bad the week turns out"></div>
+            <div id="info"></div>
+            <div class="totals" id="totals"></div>
+          </aside>
+        </div>
+        <div class="wrap sec">
+          <h2>Workflow</h2>
+          <div class="flow">
+            <a href="#forecast"
+              ><div>
+                <span class="eyebrow">Machine learning</span>
+                <h3>Forecast</h3>
+              </div>
+              <dl>
+                <dt>In</dt>
+                <dd>Past power use</dd>
+                <dt>Out</dt>
+                <dd>Power needed, next 5 evenings</dd>
+              </dl></a
+            >
+            <a href="#forecast"
+              ><div>
+                <span class="eyebrow">Uncertainty</span>
+                <h3>Simulation</h3>
+              </div>
+              <dl>
+                <dt>In</dt>
+                <dd>Forecast, past errors and shortages</dd>
+                <dt>Out</dt>
+                <dd>300 possible weeks</dd>
+              </dl></a
+            >
+            <a href="#ga"
+              ><div>
+                <span class="eyebrow">Optimisation</span>
+                <h3>Hybrid GA</h3>
+              </div>
+              <dl>
+                <dt>In</dt>
+                <dd>300 possible weeks, 60 areas, weights</dd>
+                <dt>Out</dt>
+                <dd>Best timetable</dd>
+              </dl></a
+            >
+            <a href="#results"
+              ><div>
+                <span class="eyebrow">Evaluation</span>
+                <h3>Test</h3>
+              </div>
+              <dl>
+                <dt>In</dt>
+                <dd>Best timetable, 1,000 new weeks</dd>
+                <dt>Out</dt>
+                <dd>SR and MBF</dd>
+              </dl></a
+            >
+          </div>
+          <h2 id="rhead" style="margin-top: 72px"></h2>
+          <p class="lead" style="margin-bottom: 22px">
+            Read from left to right. Cuts stop when the shortage is covered.
+          </p>
+          <div class="card">
+            <div
+              class="seg"
+              id="eve2"
+              role="group"
+              aria-label="Evening"
+              style="margin-bottom: 14px"
+            ></div>
+            <div id="rota"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="v-forecast" class="page" hidden>
+        <div class="wrap">
+          <h2 id="fhead"></h2>
+          <p class="lead">When people need more power than there is, the gap is the shortage.</p>
+          <div class="seg lift" id="eve3" role="group" aria-label="Evening"></div>
+          <div class="grid2" style="margin-top: 12px">
+            <div class="card">
+              <span class="eyebrow">Machine learning forecast</span>
+              <h3>Power demand</h3>
+              <p class="say" id="dsay"></p>
+              <div class="cols" id="dcols"></div>
+            </div>
+            <div class="card">
+              <span class="eyebrow">Simulation of possible weeks</span>
+              <h3>Power shortage</h3>
+              <p class="say" id="ssay"></p>
+              <div class="cols" id="scols"></div>
+              <div class="key">
+                <span><i style="background: var(--cut)"></i>Typical week</span
+                ><span><i style="background: var(--next)"></i>Extra in a bad week</span>
+              </div>
+            </div>
+          </div>
+          <div class="facts">
+            <div class="card">
+              <b>5.9%</b>
+              <p>average error of the forecast, against 8.0% for the best simple method</p>
+            </div>
+            <div class="card">
+              <b>300</b>
+              <p>
+                possible weeks to test every timetable on, because nobody knows next week for sure
+              </p>
+            </div>
+          </div>
+          <details class="card more">
+            <summary>Shortage for all 5 evenings</summary>
+            <p class="note" id="sure"></p>
+            <div class="scroll" id="ftable"></div>
+          </details>
+        </div>
+      </section>
+
+      <section id="v-ga" class="page" hidden>
+        <div class="wrap">
+          <h2>Hybrid genetic algorithm</h2>
+          <p class="lead">
+            There are about 10<sup>444</sup> possible timetables, far too many to check one by one.
+          </p>
+          <div class="card lift">
+            <div class="cardhead">
+              <div>
+                <span class="eyebrow">One timetable: 5 evenings, 65 genes each</span>
+                <h3>Chromosome</h3>
+              </div>
+              <div class="seg" id="eve4" role="group" aria-label="Evening"></div>
+            </div>
+            <ul id="genes"></ul>
+            <div class="genefoot">
+              <div class="key">
+                <span
+                  ><i style="background: var(--fill); box-shadow: inset 0 0 0 1px var(--line)"></i
+                  >Gene: one area</span
+                ><span><i style="background: var(--ink)"></i>Divider: go to the next hour</span
+                ><span><i style="background: var(--cut)"></i><span id="cutkey"></span></span>
+              </div>
+              <p class="note">
+                Constraint: each area appears once an evening, so nobody is cut twice in one
+                evening.
+              </p>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 20px">
+            <span class="eyebrow">Hybrid GA = GA + local search</span>
+            <h3>GA steps</h3>
+            <div id="steps" role="group" aria-label="Steps of the GA"></div>
+            <div id="loop"><span></span><b>Repeats for 23 generations</b></div>
+            <div id="step" aria-live="polite"></div>
+          </div>
+
+          <div class="split">
+            <div class="card" id="calc"></div>
+            <div class="card" id="fit">
+              <span class="eyebrow">Scored on 1,000 new weeks</span>
+              <h3>Fitness comparison</h3>
+              <div id="cost"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 20px">
+            <span class="eyebrow">One run on the 300 possible weeks</span>
+            <h3>Fitness per generation</h3>
+            <svg
+              class="chart"
+              id="hist"
+              style="height: 280px"
+              role="img"
+              aria-label="Best and average fitness for each generation"
+            ></svg>
+          </div>
+        </div>
+      </section>
+
+      <section id="v-results" class="page" hidden>
+        <div class="wrap">
+          <h2>Test results</h2>
+          <p class="lead" style="max-width: 86ch">
+            The hybrid GA beat the smart timetable by 10% or more in 140 of 200 runs. Each method
+            ran 20 times on each of 10 planning days, with about 5,000 timetables per run.
+          </p>
+          <div class="grid2 lift">
+            <div class="card res">
+              <span class="eyebrow">Main test</span>
+              <h3>Success rate (SR)</h3>
+              <p class="formula"><em>140 / 200 =</em> 70%</p>
+              <p class="note">
+                Successful runs divided by all runs. A run succeeds if its cost is at least 10%
+                below the smart timetable's.
+              </p>
+              <div id="sr"></div>
+              <p class="end">
+                Almost every run succeeded on 7 of the days, and none did on the other 3.
+              </p>
+            </div>
+            <div class="card res">
+              <span class="eyebrow">Main test</span>
+              <h3>Mean best fitness (MBF)</h3>
+              <p class="formula">0.758</p>
+              <p class="note">
+                The best fitness of each run, averaged over all 200 runs. Higher is better.
+              </p>
+              <div id="mbf"></div>
+              <p class="end">
+                The gain over the smart timetable is unlikely to be luck (t-test,
+                p&nbsp;=&nbsp;0.005).
+              </p>
+            </div>
+            <div class="card res">
+              <span class="eyebrow">Extra test</span>
+              <h3>Small problems</h3>
+              <p class="note" style="margin-top: 6px">
+                Share of runs that found the best timetable, on 10 problems small enough to check in
+                full.
+              </p>
+              <div class="two">
+                <div>
+                  <h4>500 tries</h4>
+                  <div id="tiny1"></div>
+                </div>
+                <div>
+                  <h4>2,000 tries</h4>
+                  <div id="tiny2"></div>
+                </div>
+              </div>
+              <p class="end">Both GAs find it more often than local search alone.</p>
+            </div>
+            <div class="card res">
+              <span class="eyebrow">Extra test</span>
+              <h3>Real weeks</h3>
+              <p class="note" style="margin-top: 6px">
+                Average cost over 189 real planning days. The simple timetable is 1.00, and lower is
+                better.
+              </p>
+              <div id="real"></div>
+              <p class="end">
+                The smart timetable does best here, partly because some real shortages were bigger
+                than the simulated ones.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <span
+          >This coursework demo replays saved runs of the real code. Golden Palms Island and its 60
+          areas are made up.</span
+        >
+      </div>
+    </footer>
+    <div id="tip" aria-hidden="true"></div>
+    <script src="data.js"></script>
+    <script src="map.js"></script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
