@@ -34,7 +34,7 @@ Fair power-cut scheduling under uncertainty, using machine learning demand forec
 
 ### Phase 4: Optimisation
 
-10. Simple rules for the GA to beat
+10. Greedy method for the GA to beat
 11. Plain GA
 12. Hybrid GA: add local search and check whether it helps
 13. Parameter tuning
