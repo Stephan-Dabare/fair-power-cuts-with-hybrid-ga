@@ -923,21 +923,22 @@ function form() {
       `<button type="button" data-i="${i}" aria-pressed="${i === S.pri}" aria-label="${n}: safety ${v[0]}, essential ${v[1]}, fairness ${v[2]}"><span>${n}</span><span class="mix">${v.map((x) => `<i style="flex:${x}">${x}</i>`).join("")}</span></button>`,
   ).join("");
 }
-function pop(on) {
+// A panel opened with the keyboard also gets the focus.
+function pop(on, keyboard) {
   if (!on && busy) return;
   $("pop").classList.toggle("open", on);
   $("new").setAttribute("aria-expanded", on);
   if (on) {
     openHistory(false);
     form();
-    $("days").querySelector("[aria-pressed=true]").focus({ preventScroll: true });
+    if (keyboard) $("days").querySelector("[aria-pressed=true]").focus();
   } else {
     S.day = S.made.day;
     S.pri = S.made.pri;
   }
 }
-$("new").onclick = () => pop(!$("pop").classList.contains("open"));
-$("cancel").onclick = () => {
+$("new").onclick = (e) => pop(!$("pop").classList.contains("open"), !e.detail);
+$("pop").querySelector(".shut").onclick = () => {
   pop(false);
   $("new").focus();
 };
@@ -953,7 +954,6 @@ addEventListener("keydown", (e) => {
 });
 addEventListener("pointerdown", (e) => {
   if ($("pop").classList.contains("open") && !e.target.closest("#pop,#new")) pop(false);
-  if ($("runs").classList.contains("open") && !e.target.closest("#runs,#past")) openHistory(false);
 });
 $("days").onclick = (e) => {
   const b = e.target.closest("button");
@@ -972,7 +972,7 @@ $("pris").onclick = (e) => {
   }
 };
 /* ---------- history ---------- */
-async function openHistory(on) {
+async function openHistory(on, keyboard) {
   if (on) {
     pop(false);
     $("runlist").innerHTML = (await get("/api/runs"))
@@ -983,22 +983,24 @@ async function openHistory(on) {
           hour: "2-digit",
           minute: "2-digit",
         });
-        const best = Math.max(...Object.keys(GAS).map((name) => run.fitness[name])),
-          now = run.id === S.id;
-        return `<button type="button" data-id="${run.id}" ${now ? 'aria-current="true"' : ""}><span>${shortDay(run.day)}, ${PRI[priOf(run)][0]}<small>Run on ${time}${now ? " · Open" : ""}</small></span><span>${best.toFixed(3)}<small>Best fitness</small></span></button>`;
+        const best = Math.max(...Object.keys(GAS).map((name) => run.fitness[name]));
+        return `<button type="button" data-id="${run.id}" aria-current="${run.id === S.id}"><span>${shortDay(run.day)}, ${PRI[priOf(run)][0]}<small>Run on ${time}</small></span><span>${best.toFixed(3)}<small>Best fitness</small></span></button>`;
       })
       .join("");
   }
   $("runs").classList.toggle("open", on);
   $("past").setAttribute("aria-expanded", on);
-  if (on) $("runlist").querySelector("[aria-current]")?.focus();
+  if (on && keyboard) $("runlist").querySelector("[aria-current=true]").focus();
 }
-$("past").onclick = () => openHistory(!$("runs").classList.contains("open"));
+$("past").onclick = (e) => openHistory(!$("runs").classList.contains("open"), !e.detail);
+$("runs").querySelector(".shut").onclick = () => {
+  openHistory(false);
+  $("past").focus();
+};
 $("runlist").onclick = (e) => {
   const b = e.target.closest("button");
   if (!b) return;
-  openHistory(false);
-  $("past").focus();
+  for (const row of $("runlist").children) row.setAttribute("aria-current", row === b);
   stop();
   showRun(b.dataset.id);
 };

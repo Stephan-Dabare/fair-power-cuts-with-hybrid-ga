@@ -54,13 +54,23 @@
     </header>
 
     <div id="runs" class="glass pop" role="dialog" aria-label="History">
-      <h3>History</h3>
+      <div class="pophead">
+        <h3>History</h3>
+        <button class="shut" type="button" title="Close" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
       <div class="opts" id="runlist"></div>
     </div>
 
-    <div id="pop" class="glass pop" role="dialog" aria-label="GA settings">
+    <div id="pop" class="glass pop" role="dialog" aria-label="Run GA">
       <div id="form">
-        <h3>GA settings</h3>
+        <div class="pophead">
+          <h3>Run GA</h3>
+          <button class="shut" type="button" title="Close" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
         <fieldset>
           <legend>First evening</legend>
           <div class="seg" id="days"></div>
@@ -74,9 +84,7 @@
           </div>
           <div class="opts" id="pris"></div>
         </fieldset>
-        <div class="acts">
-          <button class="quiet" id="cancel">Cancel</button><button class="go" id="make">Run</button>
-        </div>
+        <button class="go" id="make">Run</button>
       </div>
       <div id="work" hidden>
         <h3>Search in progress</h3>

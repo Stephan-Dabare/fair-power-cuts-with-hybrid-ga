@@ -204,7 +204,8 @@ header nav {
 }
 
 #look,
-#past {
+#past,
+.shut {
   flex: none;
   width: 44px;
   height: 44px;
@@ -216,6 +217,7 @@ header nav {
 @media (hover: hover) {
   #look:hover,
   #past:hover:enabled,
+  .shut:hover,
   #runlist button:hover {
     background: var(--fill);
   }
@@ -224,7 +226,8 @@ header nav {
   background: var(--fill);
 }
 #look svg,
-#past svg {
+#past svg,
+.shut svg {
   grid-area: 1/1;
   width: 21px;
   height: 21px;
@@ -1267,35 +1270,43 @@ html,
   font-size: 14px;
 }
 
-/* the two panels: GA settings and History */
+/* the two side panels, History and Run GA, cover the right column of the page */
 .pop {
   position: fixed;
   z-index: 30;
   top: 84px;
-  right: max(12px, calc((100vw - 1240px) / 2));
-  width: min(424px, 100vw - 24px);
-  max-height: calc(100dvh - 100px);
+  right: max(12px, calc((100% - 1240px) / 2));
+  bottom: 20px;
+  width: 348px;
+  display: flex;
+  flex-direction: column;
   overflow: auto;
   border-radius: 24px;
-  padding: 22px;
-  transform-origin: calc(100% - 60px) -10px;
+  padding: 20px;
   visibility: hidden;
   opacity: 0;
-  transform: scale(0.92);
-  filter: blur(6px);
+  transform: translateX(100%);
   transition:
     transform 0.32s cubic-bezier(0.2, 0.9, 0.25, 1),
     opacity 0.2s,
-    filter 0.25s,
     visibility 0s 0.3s;
-  background: light-dark(#ffffffed, #212226f0);
+  background: var(--card);
 }
 .pop.open {
   visibility: visible;
   opacity: 1;
   transform: none;
-  filter: none;
   transition-delay: 0s;
+}
+.pophead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#work:not([hidden]) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 #pop .seg button {
   padding: 0 6px;
@@ -1333,16 +1344,12 @@ html,
   box-shadow: none !important;
 }
 .opts [aria-pressed="true"],
-.opts [aria-current] {
+.opts [aria-current="true"] {
   background: var(--fill);
   box-shadow: inset 0 0 0 1.5px var(--ink);
 }
-#runs {
-  display: flex;
-  flex-direction: column;
-}
 #runlist {
-  margin: 14px -16px 0 -8px;
+  margin: 10px -14px 0 -8px;
   padding-right: 8px;
   grid-auto-rows: max-content;
   overflow: auto;
@@ -1350,7 +1357,8 @@ html,
 }
 #runlist button {
   grid-template-columns: minmax(0, 1fr) auto;
-  padding-block: 8px;
+  gap: 4px;
+  padding: 8px 10px;
   font-variant-numeric: tabular-nums;
 }
 #runlist button:focus-visible {
@@ -1358,6 +1366,9 @@ html,
 }
 #runlist span + span {
   text-align: right;
+}
+#runlist [aria-current="true"] span:first-child small::after {
+  content: " · Open";
 }
 #runlist small {
   display: block;
@@ -1394,19 +1405,15 @@ html,
 #pop .key {
   font-size: 13px;
   margin: 0 0 6px;
-  gap: 4px 14px;
+  gap: 4px 10px;
 }
 #pop .key i {
   width: 11px;
   height: 11px;
 }
-#pop .acts {
-  display: flex;
-  gap: 8px;
+#make {
+  width: 100%;
   margin-top: 20px;
-}
-#pop .acts .go {
-  flex: 1;
 }
 #fail {
   background: var(--next);
@@ -1417,12 +1424,18 @@ html,
   line-height: 1.4;
   margin-top: 16px;
 }
+#curves {
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(3, auto minmax(64px, 1fr));
+}
 #curves p {
   display: flex;
   justify-content: space-between;
   margin-top: 18px;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 550;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 #curves .later {
@@ -1430,9 +1443,8 @@ html,
 }
 #curves svg {
   width: 100%;
-  height: 64px;
-  display: block;
-  margin: 8px 0;
+  height: 100%;
+  padding-block: 8px;
   overflow: visible;
 }
 footer {
@@ -1491,7 +1503,8 @@ footer button {
   }
   .pop {
     top: 68px;
-    max-height: calc(100dvh - 80px);
+    left: 12px;
+    width: auto;
   }
   #dock {
     grid-template-columns: 52px minmax(0, 1fr);
@@ -1573,7 +1586,6 @@ footer button {
   }
   .pop {
     transform: none;
-    filter: none;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
