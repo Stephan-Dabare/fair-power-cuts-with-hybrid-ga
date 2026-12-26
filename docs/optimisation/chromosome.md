@@ -25,13 +25,13 @@ There are about 10^444 possible plans, so checking them all is impossible.
 
 Every chromosome is a legal plan, so no repair or penalty is needed. Protecting essential areas and sharing cuts fairly belong to the fitness function.
 
-## Why ordered lists and not a fixed timetable
+## Why ordered lists and not fixed cuts
 
-A fixed timetable cuts the same areas in every week. Ordered lists adapt to the real shortage. In a trial on 1,000 possible weeks from 2 May 2024, with an average shortage of 21,156 MWh:
+Fixed cuts turn off the same areas in every week. Ordered lists adapt to the real shortage. In a trial on 1,000 possible weeks from 2 May 2024, with an average shortage of 21,156 MWh:
 
 | | Shortage not covered | Power cut that was not needed |
 |---|---|---|
-| Fixed timetable, sized for the average week | 6,057 MWh | 8,878 MWh |
+| Fixed cuts, sized for the average week | 6,057 MWh | 8,878 MWh |
 | Ordered lists, 10 areas in each hour | 713 MWh | 2,162 MWh |
 
 That trial is not in the repository. Fully random lists leave about 5,900 MWh uncovered, so the number of areas in each hour matters a lot.

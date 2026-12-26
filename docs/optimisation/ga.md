@@ -17,7 +17,7 @@ The GA searches on 300 possible weeks to stay fast. The result is then scored on
 
 ## Example: 2 May 2024, scored on new weeks
 
-| | Smart rota | Plain GA |
+| | Smart timetable | Plain GA |
 |---|---|---|
 | Not covered | 495 MWh | 482 MWh |
 | Essential hours | 5.8 | 5.3 |
@@ -31,13 +31,13 @@ The days are from June 2023 to June 2024. Each search was run twice a day and tr
 | Method | Average fitness |
 |---|---|
 | Plain GA from random plans only | 0.53 |
-| Smart rota | 0.66 |
+| Smart timetable | 0.66 |
 | Plain GA | 0.70 |
 | Plain GA without crossover | 0.70 |
-| Changing one thing at a time, starting from the smart rota | 0.71 |
+| Changing one thing at a time, starting from the smart timetable | 0.71 |
 
 ## Weaknesses
 
-- The GA needs the simple rules as a start. From random plans it does not reach the smart rota.
+- The GA needs the simple rules as a start. From random plans it does not reach the smart timetable.
 - The plans become alike quickly. On 2 May 2024, the average plan matched the best one in 93% of its places by generation 10. Crossover then has little to combine.
 - Changing one thing at a time beats the plain GA. The hybrid GA in step 12 has to beat this search too.

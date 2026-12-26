@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-12-25
+Last updated: 2026-12-26
 
 ## Steps
 
@@ -56,7 +56,7 @@ Last updated: 2026-12-25
 | 8.5 | Review and simplify the code | Done | Removed cleaning rules, an input and rare-case checks that did not improve the results. |
 | 8.6 | Tidy the folders | Done | Grouped scripts and docs into forecasting, simulation and optimisation. |
 | **9** | **Fitness function** | **Done** | |
-| 9.1 | Choose the score | Done | Combined the three objectives with my 50/30/20 weights, compared with a simple rota. |
+| 9.1 | Choose the score | Done | Combined the three objectives with my 50/30/20 weights, compared with a simple timetable. |
 | 9.2 | Score a plan | Done | Wrote a script that gives any plan one fitness value. |
 | 9.3 | Test the score | Done | Added 4 tests that check better plans score higher. |
 | 9.4 | Write down the decisions | Done | Recorded the formula, an example and the weaknesses. |
@@ -81,7 +81,7 @@ Last updated: 2026-12-25
 | 13.3 | Run it and set the values | Done | Ran 180 searches and used the best settings. |
 | 13.4 | Write down the decisions | Done | Recorded the method, the chosen values and the weaknesses. |
 | **14** | **SR and MBF** | **Done** | |
-| 14.1 | Define success | Done | Used the lecture's rule: at least 10% better than the smart rota. |
+| 14.1 | Define success | Done | Used the lecture's rule: at least 10% better than the smart timetable. |
 | 14.2 | Write the final test | Done | Wrote the test and pushed it before running it. |
 | 14.3 | Run the final test | Done | Ran 600 searches on 10 days of the final year. |
 | 14.4 | Do three extra checks | Done | Checked real weeks, other weights and areas, and tiny problems. |
@@ -89,6 +89,7 @@ Last updated: 2026-12-25
 | 14.6 | Simplify the code | Done | Removed repeated code and checks that did nothing. The results stayed the same. |
 | 14.7 | Rename the code folder | Done | Renamed `scripts` to `app`, ready for the API. |
 | 15 | API and simple interface | Next | |
+| 15.1 | Rename rota to timetable | Done | Used the lectures' word "timetable" in the code, tests and docs. |
 | 16 | Modular diagram, report and viva preparation | To do | |
 
 ## Decisions

@@ -16,11 +16,11 @@ These are the starting values. The tuned values are in `tuning.md`.
 
 ## The rival
 
-The same local search also runs on its own, starting from the smart rota. It shows how much of the gain comes from the GA part. Every method tries about 5,000 plans, so the comparison is fair.
+The same local search also runs on its own, starting from the smart timetable. It shows how much of the gain comes from the GA part. Every method tries about 5,000 plans, so the comparison is fair.
 
 ## Example: 2 May 2024, scored on 1,000 new weeks
 
-| | Smart rota | Plain GA | Local search | Hybrid GA |
+| | Smart timetable | Plain GA | Local search | Hybrid GA |
 |---|---|---|---|---|
 | Not covered | 495 MWh | 482 MWh | 476 MWh | 481 MWh |
 | Essential hours | 5.8 | 5.3 | 5.1 | 5.1 |
@@ -35,7 +35,7 @@ The days are from June 2023 to June 2024, with 3 runs of each search on each day
 
 | Method | Average fitness |
 |---|---|
-| Smart rota | 0.66 |
+| Smart timetable | 0.66 |
 | Plain GA | 0.70 |
 | Local search | 0.71 |
 | Hybrid GA | 0.71 |
