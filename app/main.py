@@ -3,7 +3,10 @@
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI
+from pydantic import BaseModel
 
+from app.optimisation.fitness import make_fitness, measure
+from app.optimisation.hybrid import make_plans
 from app.simulation.areas import make_areas
 from app.simulation.scenarios import load_weeks, make_scenarios
 
@@ -36,3 +39,33 @@ def forecast(day: str = "2024-05-02"):
             "bad": bad.round().tolist(),
         },
     }
+
+
+class RunSettings(BaseModel):
+    day: str = "2024-05-02"
+    weights: list[float] = [50, 30, 20]  # grid safety, essential services, fairness
+
+
+@app.post("/api/run")
+def run(settings: RunSettings):
+    """Make a timetable with every method, then score them all on new possible weeks."""
+    areas = make_areas()
+    weeks = load_weeks()
+    day = pd.Timestamp(settings.day)
+    weights = np.array(settings.weights) / sum(settings.weights)
+
+    plans, history = make_plans(areas, *make_scenarios(weeks, day, count=300), weights)
+
+    new_weeks = make_scenarios(weeks, day, count=1000, seed=1)
+    fitness = make_fitness(areas, *new_weeks, weights)
+    timetables = {}
+    for name, plan in plans.items():
+        not_covered, essential_hours, unfairness = measure(plan, areas, *new_weeks).tolist()
+        timetables[name] = {
+            "plan": plan.tolist(),
+            "not_covered": not_covered,
+            "essential_hours": essential_hours,
+            "unfairness": unfairness,
+            "fitness": fitness(plan),
+        }
+    return {"timetables": timetables, "history": history.to_dict("list")}
