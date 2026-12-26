@@ -41,9 +41,9 @@ const NAMES = [
     "Greedy method",
   ],
   BEST = "Hybrid GA with hill climbing", // the best method in the final test
-  WEEKS = ["Good", "Typical", "Bad"];
+  WEEKS = ["Typical", "Bad"];
 const FIRST = { day: DAYS.indexOf("2024-05-02"), pri: 0 }; // the first run, when nothing is saved yet
-let S = { ...FIRST, method: "Plain GA", ev: 0, hr: 2, week: 1, area: null, made: FIRST },
+let S = { ...FIRST, method: "Plain GA", ev: 0, hr: 2, week: 0, area: null, made: FIRST },
   timer = 0,
   busy = 0,
   stepOn = 0;
@@ -466,7 +466,7 @@ function draw() {
     ? '<svg viewBox="0 0 20 20"><path d="M6 4h2.5v12H6zM11.500 4H14v12h-2.500z"/></svg>'
     : '<svg viewBox="0 0 20 20"><path d="M6.500 3.800v12.400L16.500 10z"/></svg>';
   $("play").setAttribute("aria-label", timer ? "Pause" : "Play the 5 evenings");
-  const top = Math.max(1, ...EV.flatMap((e) => NS.map((h) => need(e, h, 2)))),
+  const top = Math.max(1, ...EV.flatMap((e) => NS.map((h) => need(e, h, 1)))),
     n = S.ev * 6 + S.hr;
   $("bars").innerHTML = EV.flatMap((e) =>
     NS.map((h) => {

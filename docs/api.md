@@ -7,7 +7,7 @@ The API links the Power Share page to the Python code. It is a small FastAPI app
 | Address | What it does | What it returns |
 |---|---|---|
 | `GET /api/setup` | Runs when the page opens | The 60 areas and the 3 planning days |
-| `GET /api/forecast?day=2024-05-02` | Forecasts 5 evenings and simulates the shortages | Demand, and the shortage in a good, a typical and a bad week, in MW |
+| `GET /api/forecast?day=2024-05-02` | Forecasts 5 evenings and simulates the shortages | Demand, and the shortage in a typical and a bad week, in MW |
 | `POST /api/run` | Runs the greedy method, the plain GA and the two hybrid GAs, then saves the run | One line for every generation, then the id of the saved run |
 | `GET /api/runs` | Lists the saved runs, newest first | The time, day, weights and fitness values of each run |
 | `GET /api/runs/1` | Loads one saved run | Its settings, and every timetable with its scores and graph points |

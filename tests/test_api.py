@@ -28,9 +28,9 @@ def test_setup_gives_60_areas_and_9_have_essential_services():
 
 def test_forecast_gives_6_hours_for_5_evenings_and_bad_weeks_are_worst():
     answer = client.get("/api/forecast?day=2024-05-02").json()
-    good, typical, bad = (np.array(answer["shortage"][w]) for w in ("good", "typical", "bad"))
+    typical, bad = (np.array(answer["shortage"][week]) for week in ("typical", "bad"))
     assert np.shape(answer["demand"]) == bad.shape == (5, 6)
-    assert (good <= typical).all() and (typical <= bad).all()
+    assert (typical <= bad).all()
 
 
 def test_run_streams_every_ga_saves_the_run_and_every_ga_beats_the_greedy_method():

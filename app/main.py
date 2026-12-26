@@ -32,11 +32,10 @@ def forecast(day: str = "2024-05-02"):
     demand = weeks.loc[day, "forecast_mw"].to_numpy().reshape(5, 6)
 
     _, shortage = make_scenarios(weeks, pd.Timestamp(day), count=1000, seed=1)
-    good, typical, bad = np.quantile(shortage, [0.1, 0.5, 0.9], axis=0)
+    typical, bad = np.quantile(shortage, [0.5, 0.9], axis=0)
     return {
         "demand": demand.round().tolist(),
         "shortage": {
-            "good": good.round().tolist(),
             "typical": typical.round().tolist(),
             "bad": bad.round().tolist(),
         },
