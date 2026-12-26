@@ -21,6 +21,7 @@ async function* stream(address, settings) {
   }
 }
 const { areas, planning_days: DAYS } = await get("/api/setup");
+const SIZES = ["Small", "Medium", "Large"]; // the typical shortage on each of the DAYS
 const getForecast = (day) => get(`/api/forecast?day=${DAYS[day]}`);
 
 const SHARE = areas.map((a) => a.share),
@@ -433,7 +434,7 @@ function draw() {
   sel.style.display = S.area === null ? "none" : "";
   if (S.area !== null) sel.setAttribute("d", MAP.areas[S.area][0]);
   $("clock").innerHTML =
-    `<b>${hour(S.hr)}</b><span>${date(S.ev, { weekday: "long", day: "numeric", month: "long" })}</span>`;
+    `<b>${hour(S.hr)}</b><span>${date(S.ev, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</span>`;
   $("method").firstElementChild.textContent = S.method;
   $("method").setAttribute("aria-label", "Timetable: " + S.method);
   $("week").innerHTML = pressed(
@@ -912,11 +913,11 @@ addEventListener("pointermove", (e) => {
 
 /* ---------- GA settings ---------- */
 const shortDay = (d) =>
-  at(d, 0).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  at(d, 0).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 function form() {
   $("days").innerHTML = DAYS.map(
     (d, i) =>
-      `<button type="button" data-i="${i}" aria-pressed="${i === S.day}">${shortDay(d)}</button>`,
+      `<button type="button" data-i="${i}" aria-pressed="${i === S.day}" aria-label="${SIZES[i]} shortage, first evening ${shortDay(d)}">${SIZES[i]}<small>${shortDay(d)}</small></button>`,
   ).join("");
   $("pris").innerHTML = PRI.map(
     ([n, ...v], i) =>
@@ -985,7 +986,7 @@ async function openHistory(on, keyboard) {
           minute: "2-digit",
         });
         const best = Math.max(...Object.keys(GAS).map((name) => run.fitness[name]));
-        return `<button type="button" data-id="${run.id}" aria-current="${run.id === S.id}"><span>${shortDay(run.day)}, ${PRI[priOf(run)][0]}<small>Run on ${time}</small></span><span>${best.toFixed(3)}<small>Best fitness</small></span></button>`;
+        return `<button type="button" data-id="${run.id}" aria-current="${run.id === S.id}"><span><b>${SIZES[DAYS.indexOf(run.day)]}, ${PRI[priOf(run)][0]}</b><small>${shortDay(run.day)} · Run ${time}</small></span><span>${best.toFixed(3)}<small>Best fitness</small></span></button>`;
       })
       .join("");
   }

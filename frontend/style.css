@@ -1320,7 +1320,17 @@ html,
   flex-direction: column;
 }
 #pop .seg button {
-  padding: 0 6px;
+  padding: 8px 6px;
+  gap: 2px;
+}
+#pop .seg small,
+#pop .hint {
+  font-size: 13px;
+  color: var(--soft);
+}
+#pop .hint {
+  margin: 8px 0 0;
+  line-height: 1.4;
 }
 #pop fieldset {
   border: 0;
@@ -1378,7 +1388,11 @@ html,
 #runlist span + span {
   text-align: right;
 }
-#runlist [aria-current="true"] span:first-child small::after {
+#runlist b {
+  font-weight: inherit;
+  white-space: nowrap;
+}
+#runlist [aria-current="true"] b::after {
   content: " · Open";
 }
 #runlist small {
