@@ -837,12 +837,12 @@ function drawGA() {
   drawSteps();
   drawHistory();
 }
-function frame(id, min, max, step, unit, show = num) {
+function frame(id, min, max, step, unit, show = num, below = 28) {
   const s = $(id),
     W = s.clientWidth,
     H = s.clientHeight,
     L = W < 500 ? 44 : 56,
-    B = H - 28,
+    B = H - below,
     y = (v) => B - ((B - 26) * (v - min)) / (max - min);
   let o = "";
   for (let i = 0; min + i * step < max + step / 2; i++) {
@@ -933,22 +933,21 @@ function drawHistory() {
       )
       .join("");
 }
+function showTip(text, x, y) {
+  const t = $("tip");
+  t.style.opacity = text ? 1 : 0;
+  if (!text) return;
+  t.textContent = text;
+  const w = t.offsetWidth;
+  t.style.transform = `translate(${clamp(x - w / 2, [8, innerWidth - w - 8])}px,${Math.max(8, y - t.offsetHeight - 16)}px)`;
+}
 addEventListener("pointermove", (e) => {
   const h = e.target.closest?.("[data-tip]"),
-    a = !grab && e.pointerType === "mouse" && e.target.closest?.("#map .a"),
-    t = $("tip");
+    a = !grab && e.pointerType === "mouse" && e.target.closest?.("#map .a");
   const s = a
     ? `${tag(+a.dataset.a)}${{ cut: ". Cut now", next: ". Next in line" }[state[+a.dataset.a]] || ""}`
     : h?.dataset.tip;
-  if (!s) {
-    t.style.opacity = 0;
-    return;
-  }
-  t.textContent = s;
-  t.style.opacity = 1;
-  const w = t.offsetWidth,
-    x = clamp(e.clientX - w / 2, [8, innerWidth - w - 8]);
-  t.style.transform = `translate(${x}px,${Math.max(8, e.clientY - t.offsetHeight - 16)}px)`;
+  showTip(s, e.clientX, e.clientY);
 });
 
 /* ---------- GA settings ---------- */
@@ -1181,6 +1180,7 @@ function view() {
     if (!GAS[S.method]) S.method = "Plain GA";
   }
   draw();
+  drawMethods();
   if (v === "plan") {
     measure();
     slide(S.ev * 6 + S.hr, true);
@@ -1207,6 +1207,103 @@ $("mbf").innerHTML = rowsOf(
   (v) => v.toFixed(3),
   1,
 );
+// Average fitness of 20 runs on each test day, from app/optimisation/final_test.py.
+const TESTS = {
+  "2024-07-11": [0.52916, 0.52999, 0.52876, 0.5],
+  "2024-07-29": [0.55161, 0.55272, 0.55255, 0.5],
+  "2024-08-19": [0.52666, 0.52753, 0.52627, 0.5],
+  "2024-09-06": [0.51794, 0.51902, 0.51741, 0.5],
+  "2024-09-25": [0.552167, 0.556024, 0.551966, 0.5],
+  "2024-10-18": [0.62025, 0.62361, 0.62138, 0.5],
+  "2025-01-23": [0.70443, 0.70569, 0.7016, 0.5],
+  "2025-02-24": [0.70216, 0.70747, 0.7069, 0.5],
+  "2025-04-21": [0.84264, 0.84358, 0.84281, 0.83333],
+  "2025-05-14": [0.67502, 0.68511, 0.68193, 0.5],
+};
+const COMPARED = [
+  ["Plain GA", "--plain"],
+  ["Hybrid GA with hill climbing", "--hill"],
+  ["Hybrid GA with tabu search", "--tabu"],
+  ["Greedy method", "--greedy"],
+];
+const signed = (v, digits) => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(digits);
+let gains = 0; // 1 shows the gain over the plain GA
+function drawMethods() {
+  if ($("v-results").hidden) return;
+  const methods = gains ? COMPARED.slice(1, 3) : COMPARED,
+    f = gains
+      ? frame("cchart", -0.004, 0.012, 0.004, "Gain in fitness", (v) => signed(v, 3), 44)
+      : frame("cchart", 0, 1, 0.2, "Fitness", (v) => v.toFixed(1), 44),
+    R = gains ? f.W - 66 : f.W,
+    day = (R - f.L) / 10,
+    w = Math.min(gains ? 28 : 20, (day * 0.8) / methods.length - 2);
+  $("cview").innerHTML = pressed(["All methods", "Gain over the plain GA"], gains);
+  $("csay").textContent = gains
+    ? "How much each hybrid GA is above or below the plain GA. These gains are small: about 0.01 at most."
+    : "Average fitness on each test day, over 20 runs. Higher is better.";
+  $("ckey").innerHTML = methods
+    .map(
+      ([name, colour]) =>
+        `<span><i style="background:var(${colour});box-shadow:inset 0 0 0 1px var(${colour}-edge, transparent)"></i>${name}</span>`,
+    )
+    .join("");
+  // A column with round corners only at its data end. The 1px outline stays inside its size.
+  const column = (x, v, colour) => {
+    const up = Math.sign(v),
+      base = f.y(0) - up / 2,
+      end = f.y(v) + up / 2,
+      r = Math.min(4, Math.abs(end - base)) * up;
+    return `<path fill="var(${colour})" stroke="var(${colour}-edge, var(${colour}))" d="M${x + 0.5} ${base}V${end + r}q0 ${-r} 4 ${-r}h${w - 9}q4 0 4 ${r}V${base}z"/>`;
+  };
+  f.s.innerHTML =
+    f.o +
+    Object.entries(TESTS)
+      .map(([date, all], i) => {
+        const values = gains ? [all[1] - all[0], all[2] - all[0]] : all,
+          middle = f.L + day * (i + 0.5),
+          start = middle - (methods.length * (w + 2) - 2) / 2,
+          [d, month, year] = shortDay(date).split(" "),
+          tip = [
+            shortDay(date),
+            ...values.map((v, m) => `${gains ? signed(v, 4) : v.toFixed(3)} ${methods[m][0]}`),
+          ];
+        return (
+          values.map((v, m) => column(start + m * (w + 2), v, methods[m][1])).join("") +
+          `<text x="${middle}" y="${f.B + 20}" text-anchor="middle">${d} ${month}</text><text x="${middle}" y="${f.B + 37}" text-anchor="middle">${year}</text>` +
+          `<rect class="hit" rx="6" x="${middle - day / 2}" y="18" width="${day}" height="${f.B - 18}" tabindex="0" role="img" aria-label="${tip.join(", ")}" data-tip="${tip.join("\n")}"/>`
+        );
+      })
+      .join("") +
+    (gains
+      ? `<line x1="${f.L}" x2="${R}" y1="${f.y(0)}" y2="${f.y(0)}" stroke="var(--ink)" stroke-width="1.5"/><text class="k" stroke="var(--card)" stroke-width="6" paint-order="stroke" x="${R + 8}" y="${f.y(0) + 4}">Plain GA</text>`
+      : "");
+}
+const average = (m) => Object.values(TESTS).reduce((sum, all) => sum + all[m], 0) / 10;
+$("ctable").innerHTML =
+  `<table><thead><tr><th>Test day</th>${COMPARED.map(([name]) => `<th>${name}</th>`).join("")}</tr></thead><tbody>${Object.entries(
+    TESTS,
+  )
+    .map(
+      ([date, all]) =>
+        `<tr><th>${shortDay(date)}</th>${all.map((v) => `<td>${v.toFixed(3)}</td>`).join("")}</tr>`,
+    )
+    .join(
+      "",
+    )}<tr><th>Average (MBF)</th>${COMPARED.map((_, m) => `<th>${average(m).toFixed(3)}</th>`).join("")}</tr></tbody></table>`;
+$("cview").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) {
+    gains = +b.dataset.i;
+    drawMethods();
+    focus(`#cview [data-i="${gains}"]`);
+  }
+};
+// The keyboard shows the same values as the mouse.
+$("cchart").addEventListener("focusin", (e) => {
+  const { left, width, top } = e.target.getBoundingClientRect();
+  if (e.target.matches(":focus-visible")) showTip(e.target.dataset.tip, left + width / 2, top + 60);
+});
+$("cchart").addEventListener("focusout", () => showTip());
 $("steps").onclick = (e) => {
   const b = e.target.closest("button");
   if (b) {
@@ -1395,6 +1492,7 @@ new ResizeObserver(() => {
   }
   drawForecast();
   drawHistory();
+  drawMethods();
 }).observe(document.body);
 view();
 const [newest] = await get("/api/runs");

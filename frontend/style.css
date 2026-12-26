@@ -1093,7 +1093,8 @@ button.row:hover {
   font-weight: 550;
   border-radius: 10px;
   padding: 7px 11px;
-  max-width: 240px;
+  max-width: 290px;
+  white-space: pre-line;
   opacity: 0;
   transition: opacity 0.12s;
   left: 0;
@@ -1978,6 +1979,22 @@ button.row[aria-pressed="true"] {
   font-size: 16px;
   line-height: 1.4;
   font-weight: 550;
+}
+#methods {
+  --plain: #00506a;
+  --hill: #ff6242;
+  --tabu: #487e91;
+  --greedy: #c2f9ff;
+  /* outlines for the two colours that are faint on the card */
+  --plain-edge: light-dark(#00506a, #487e91);
+  --greedy-edge: light-dark(#487e91, #c2f9ff);
+  margin-top: 20px;
+}
+#cchart {
+  min-width: 620px;
+}
+#cchart .hit:focus-visible {
+  outline-offset: -3px;
 }
 @media (max-width: 1100px) {
   .flow {
