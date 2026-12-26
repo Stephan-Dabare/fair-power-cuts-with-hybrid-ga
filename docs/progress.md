@@ -88,8 +88,9 @@ Last updated: 2026-12-26
 | 14.5 | Write down the results | Done | Recorded the SR, the MBF, the checks and the weaknesses. |
 | 14.6 | Simplify the code | Done | Removed repeated code and checks that did nothing. The results stayed the same. |
 | 14.7 | Rename the code folder | Done | Renamed `scripts` to `app`, ready for the API. |
-| 15 | API and simple interface | Next | |
+| 15 | API and simple interface | In progress | |
 | 15.1 | Rename rota to timetable | Done | Used the lectures' word "timetable" in the code, tests and docs. |
+| 15.2 | Start the API | Done | Added FastAPI and a first address that returns the 60 areas and the planning days. |
 | 16 | Modular diagram, report and viva preparation | To do | |
 
 ## Decisions
