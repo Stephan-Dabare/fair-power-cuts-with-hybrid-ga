@@ -740,7 +740,7 @@ function drawSteps() {
   $("steps").innerHTML = steps
     .map(
       ([n], i) =>
-        `<button type="button" data-i="${i}" aria-pressed="${i === stepOn}"><span>${i + 1}</span>${n}</button>`,
+        `<button type="button" data-i="${i}" aria-pressed="${i === stepOn}"><span>${i + 1}</span><b>${n}</b></button>`,
     )
     .join("");
   const [, say, pic] = steps[stepOn];
@@ -1115,6 +1115,7 @@ new MutationObserver(showLook).observe(root, { attributeFilter: ["data-theme"] }
 showLook();
 
 /* ---------- wiring ---------- */
+const GLIDERS = ".seg, #steps"; // the controls with a gliding pill
 function view() {
   const h = location.hash.slice(1),
     v = h === "compare" ? "ga" : ["plan", "forecast", "ga", "results"].includes(h) ? h : "plan";
@@ -1127,7 +1128,7 @@ function view() {
         : a.removeAttribute("aria-current"),
     );
   if (v !== "plan") stop();
-  for (const seg of document.querySelectorAll("main .seg")) seg.last = null; // no glide on a new tab
+  for (const box of document.querySelectorAll(GLIDERS)) if (box.closest("main")) box.last = null; // no glide on a new tab
   openMenu(false);
   // Plan and GA share the two pickers, so they move to the page that is open.
   if (v === "plan") {
@@ -1301,27 +1302,39 @@ addEventListener("hashchange", () => {
   view();
   scrollTo(0, 0);
 });
-// Move the pill of a segmented control to the chosen option. It glides only when the choice changes.
-function glide(seg) {
-  const chosen = seg.querySelector('[aria-pressed="true"], [aria-current]');
-  if (!chosen || !seg.offsetWidth) return;
-  const index = [...seg.children].indexOf(chosen),
-    left = chosen.offsetLeft,
-    place = `${left} ${chosen.offsetWidth} ${seg.offsetWidth}`;
-  if (place === seg.last?.place) return;
-  const from = seg.last?.index ?? index;
-  seg.dataset.glide = index > from ? "right" : index < from ? "left" : "still";
-  seg.style.setProperty("--left", left + "px");
-  seg.style.setProperty("--right", seg.offsetWidth - left - chosen.offsetWidth + "px");
-  seg.last = { index, place };
+// Move the pill to the chosen option. It glides only when the choice changes, front edge first.
+// A diagonal move keeps its size, because a stretched pill would cover the boxes in between.
+function glide(box) {
+  const chosen = box.querySelector('[aria-pressed="true"], [aria-current]');
+  if (!chosen || !box.offsetWidth) return;
+  const { offsetLeft: left, offsetTop: top } = chosen,
+    index = [...box.children].indexOf(chosen),
+    edges = {
+      left,
+      top,
+      right: box.offsetWidth - left - chosen.offsetWidth,
+      bottom: box.offsetHeight - top - chosen.offsetHeight,
+    },
+    old = box.last;
+  const still = !old || old.index === index,
+    diagonal = !still && left !== old.edges.left && top !== old.edges.top;
+  for (const [edge, gap] of Object.entries(edges)) {
+    if (gap === old?.edges[edge]) continue;
+    let time = "0.38s ease-in-out";
+    if (still) time = "0s";
+    else if (!diagonal && gap < old.edges[edge]) time = "0.2s ease-out";
+    box.style.setProperty("--" + edge, gap + "px");
+    box.style.setProperty(`--${edge}-time`, time);
+  }
+  box.last = { index, edges };
 }
-for (const seg of document.querySelectorAll(".seg")) {
-  new MutationObserver(() => glide(seg)).observe(seg, {
+for (const box of document.querySelectorAll(GLIDERS)) {
+  new MutationObserver(() => glide(box)).observe(box, {
     subtree: true,
     childList: true,
     attributeFilter: ["aria-pressed", "aria-current"],
   });
-  new ResizeObserver(() => glide(seg)).observe(seg);
+  new ResizeObserver(() => glide(box)).observe(box);
 }
 let sized = 0;
 new ResizeObserver(() => {
