@@ -24,7 +24,7 @@ const PRI = [
   ["Essential first", 30, 50, 20],
   ["Fairness first", 30, 20, 50],
 ];
-const NAMES = ["Hybrid GA", "Plain GA", "Local search", "Smart timetable", "Simple timetable"],
+const NAMES = ["Hybrid GA", "Plain GA", "Local search", "Greedy method"],
   WEEKS = ["Good", "Typical", "Bad"];
 const FIRST = { day: DAYS.indexOf("2024-05-02"), pri: 0 }; // the run when the page opens
 let S = { ...FIRST, method: "Hybrid GA", ev: 0, hr: 2, week: 1, area: null, made: FIRST },
@@ -641,8 +641,8 @@ const swap = (l, a, b) => l.map((x, i) => (i === a ? l[b] : i === b ? l[a] : x))
 const STEPS = [
   [
     "Initialisation",
-    "Start with 20 timetables: 3 made by simple rules, like the smart timetable, and 17 random.",
-    () => dots((i) => (i < 3 ? "hi" : "")),
+    "Start with 20 timetables: 1 from the greedy method and 19 random.",
+    () => dots((i) => (i < 1 ? "hi" : "")),
   ],
   [
     "Fitness evaluation",
@@ -716,13 +716,13 @@ function drawGA() {
   $("cutkey").textContent = `Cut in a ${WEEKS[S.week].toLowerCase()} week`;
   const w = PRI[S.made.pri].slice(1).map((x) => (x === 33 ? 1 / 3 : x / 100)),
     me = res[S.method].scores,
-    base = res["Simple timetable"].scores,
+    base = res["Greedy method"].scores,
     part = [0, 1, 2].map((i) => me[i] / base[i]),
     cost = part.reduce((t, x, i) => t + w[i] * x, 0),
     fitOf = (n) => res[n].fitness,
     d = (x) => x.toFixed(3);
   $("calc").innerHTML =
-    `<span class="eyebrow">Fitness function</span><h3>Fitness of the ${title[S.method] || S.method.toLowerCase()}</h3><div class="scroll"><table><thead><tr><th>Goal</th><th>This one</th><th>Simple</th><th>Ratio</th><th>Weight</th></tr></thead><tbody>${[
+    `<span class="eyebrow">Fitness function</span><h3>Fitness of the ${title[S.method] || S.method.toLowerCase()}</h3><div class="scroll"><table><thead><tr><th>Goal</th><th>This one</th><th>Greedy</th><th>Ratio</th><th>Weight</th></tr></thead><tbody>${[
       ["Shortage not covered, MWh", num],
       ["Hours cut in essential areas", (x) => x.toFixed(1)],
       ["Unfairness between areas", (x) => x.toFixed(2)],
@@ -1089,8 +1089,7 @@ const ABOUT = {
   "Hybrid GA": "GA plus local search",
   "Plain GA": "GA without local search",
   "Local search": "Improves one timetable",
-  "Smart timetable": "Rule: fill the neediest hour",
-  "Simple timetable": "Areas take turns in order",
+  "Greedy method": "Fills the neediest hour first",
 };
 let on = 0;
 const menu = $("menu"),
