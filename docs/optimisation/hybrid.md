@@ -1,50 +1,48 @@
-# Hybrid GA
+# Hybrid GAs
 
-The decisions from step 12. The code is in `app/optimisation/ga.py` and `app/optimisation/hybrid.py`.
+The decisions from step 12. The code is in `app/optimisation/hybrid.py`.
 
-The hybrid GA is the plain GA with one extra step. In every generation, the best plan is improved by a local search before the children are made.
+A hybrid GA is the plain GA with one extra step. In every generation, a search improves the best plan before the children are made. The improved plan replaces the old one in the population (the Lamarckian model). There are two versions, one with hill climbing and one with tabu search.
 
-| Part | Choice |
-|---|---|
-| Local search | One small change at a time, 200 tries. A change is kept if the score does not drop |
-| Improved plan | Replaces the old one in the population (Lamarckian) |
-| Population | 20 plans: the 3 simple rules and 17 random plans |
-| Stop | After 23 generations, about 5,000 plans |
-| Selection, crossover, mutation | Same as the plain GA |
+## The two searches
 
-These are the starting values. The tuned values are in `tuning.md`.
+In every step, both searches make 50 neighbours. A neighbour is the same plan with one small change.
 
-## The rival
+| | Hill climbing | Tabu search |
+|---|---|---|
+| Moves to | The best neighbour, only if it is better | The best allowed neighbour, even if it is worse |
+| Stops | When no neighbour is better, or after 16 steps | After 4 steps |
+| Memory | None | An area that was just moved is blocked for 10 steps, unless moving it gives a new best plan |
+| Returns | The last plan | The best plan it saw |
 
-The same local search also runs on its own, starting from the smart timetable. It shows how much of the gain comes from the GA part. Every method tries about 5,000 plans, so the comparison is fair.
+One plan has 10,400 possible swaps, and a whole run only tries about 5,000 plans. Checking every neighbour is therefore too slow, so both searches check a random sample of 50.
+
+Every GA tries about 5,000 plans, and the neighbours count too, so the comparison is fair.
+
+## Settings
+
+| | Hill climbing | Tabu search |
+|---|---|---|
+| First population | 10 plans: 1 greedy and 9 random | 50 plans: 1 greedy and 49 random |
+| Tournament | 5 | 3 |
+| Crossover | 65% | 51% |
+| Mutation | 44% | 54% |
+
+These are the tuned values from `tuning.md`.
 
 ## Example: 2 May 2024, scored on 1,000 new weeks
 
-| | Smart timetable | Plain GA | Local search | Hybrid GA |
+| | Greedy method | Plain GA | Hill climbing | Tabu search |
 |---|---|---|---|---|
-| Not covered | 495 MWh | 482 MWh | 476 MWh | 481 MWh |
-| Essential hours | 5.8 | 5.3 | 5.1 | 5.1 |
-| Unfairness | 0.66 | 0.65 | 0.59 | 0.59 |
-| **Fitness** | **0.634** | **0.642** | **0.651** | **0.650** |
+| Not covered | 495 MWh | 482 MWh | 494 MWh | 482 MWh |
+| Essential hours | 5.8 | 4.7 | 4.7 | 4.7 |
+| Unfairness | 0.66 | 0.61 | 0.62 | 0.63 |
+| **Fitness** | **0.500** | **0.522** | **0.518** | **0.521** |
 
-These plans used the starting values. The tuned values give 0.649 for the plain GA, 0.651 for the local search and 0.650 for the hybrid GA.
-
-## Comparison on 6 planning days
-
-The days are from June 2023 to June 2024, with 3 runs of each search on each day. These trials are not in the repository.
-
-| Method | Average fitness |
-|---|---|
-| Smart timetable | 0.66 |
-| Plain GA | 0.70 |
-| Local search | 0.71 |
-| Hybrid GA | 0.71 |
-
-- The hybrid GA beats the plain GA with the same number of plans.
-- It does not depend on the simple rules. From random plans only it still reached 0.71, while the plain GA reached 0.53.
-- Improving every child instead of only the best plan scored 0.70.
+This is one run on one day, and the plain GA is slightly ahead. The repeated runs are in `results.md`.
 
 ## Weaknesses
 
-- The hybrid GA does not beat the local search. The average gap was 0.001, and the local search was slightly ahead in 13 of 18 runs. So far, the gain comes from the local search and not from the GA part.
-- Both were tuned with the same effort in step 13 and compared again in step 14. The local search stayed slightly ahead. See `results.md`.
+- One step costs 50 plans, so the hybrid GAs get far fewer generations than the plain GA (about 20 instead of 624).
+- With 4 steps in a generation, the memory of the tabu search has little time to help.
+- Only the best plan is improved. The lecture improves every child, but that costs more plans.

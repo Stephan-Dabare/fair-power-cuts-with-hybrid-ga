@@ -8,7 +8,7 @@ The API links the Power Share page to the Python code. It is a small FastAPI app
 |---|---|---|
 | `GET /api/setup` | Runs when the page opens | The 60 areas and the 3 planning days |
 | `GET /api/forecast?day=2024-05-02` | Forecasts 5 evenings and simulates the shortages | Demand, and the shortage in a good, a typical and a bad week, in MW |
-| `POST /api/run` | Runs the hybrid GA, the plain GA and the local search | Every timetable with its scores, and the fitness per generation |
+| `POST /api/run` | Runs the greedy method, the plain GA and the two hybrid GAs | Every timetable with its scores, and the fitness per generation of every GA |
 
 `POST /api/run` needs a planning day and the three weights:
 
@@ -27,7 +27,7 @@ The API links the Power Share page to the Python code. It is a small FastAPI app
 
 - **FastAPI:** it is written in Python like the rest of the code, and it also serves the page.
 - **Three planning days:** one with a small, one with a medium and one with a large shortage. None of them are in the final test.
-- **One request for a whole run:** the page waits about 12 seconds for the answer, then draws the fitness curve.
+- **One request for a whole run:** the page waits up to about 30 seconds for the answer, then draws the fitness curve.
 
 ## Limitations
 

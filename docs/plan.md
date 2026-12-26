@@ -36,7 +36,7 @@ Fair power-cut scheduling under uncertainty, using machine learning demand forec
 
 10. Greedy method for the GA to beat
 11. Plain GA
-12. Hybrid GA: add local search and check whether it helps
+12. Hybrid GAs: add hill climbing and tabu search, and check whether they help
 13. Parameter tuning
 
 ### Phase 5: Evaluation and demonstration

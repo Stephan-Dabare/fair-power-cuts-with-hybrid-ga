@@ -4,7 +4,7 @@ When there is not enough electricity, some areas must be cut. This project makes
 
 1. **Forecast:** machine learning predicts the demand.
 2. **Simulation:** past errors and shortages give 300 possible weeks.
-3. **Optimisation:** a hybrid GA (a GA with local search) looks for the best timetable.
+3. **Optimisation:** a genetic algorithm (GA) looks for the best timetable. Two hybrid versions add hill climbing or tabu search.
 4. **Evaluation:** the timetable is tested on new weeks, using SR and MBF.
 
 ## Run it
