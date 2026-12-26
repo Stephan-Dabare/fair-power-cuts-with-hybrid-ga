@@ -24,10 +24,10 @@ const PRI = [
   ["Essential first", 30, 50, 20],
   ["Fairness first", 30, 20, 50],
 ];
-const NAMES = ["Hybrid GA", "Plain GA", "Local search", "Greedy method"],
+const NAMES = ["Plain GA", "Hybrid GA", "Local search", "Greedy method"],
   WEEKS = ["Good", "Typical", "Bad"];
 const FIRST = { day: DAYS.indexOf("2024-05-02"), pri: 0 }; // the run when the page opens
-let S = { ...FIRST, method: "Hybrid GA", ev: 0, hr: 2, week: 1, area: null, made: FIRST },
+let S = { ...FIRST, method: "Plain GA", ev: 0, hr: 2, week: 1, area: null, made: FIRST },
   timer = 0,
   busy = 0,
   stepOn = 0;
@@ -935,7 +935,7 @@ async function runGA() {
   );
   const { best, average } = answer.history;
   history = best.map((b, i) => [i, b, average[i]]);
-  S = { ...S, ...made, made, method: "Hybrid GA", ev: 0, hr: 2 };
+  S = { ...S, ...made, made, method: "Plain GA", ev: 0, hr: 2 };
   await drawSearch();
 
   busy = 0;
