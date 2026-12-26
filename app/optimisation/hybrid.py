@@ -14,7 +14,7 @@ PLAIN = Settings(population=10, tournament=5, crossover=0.45, mutation=0.91, swa
 HYBRID = Settings(
     population=20, tournament=5, crossover=0.62, mutation=0.45, swaps=0.49, tries=200
 )
-SEARCH_SWAPS = 0.98
+SEARCH_SWAPS = 0.81
 
 
 def run_local_search(fitness, plan, swaps=SEARCH_SWAPS, seed=0):
