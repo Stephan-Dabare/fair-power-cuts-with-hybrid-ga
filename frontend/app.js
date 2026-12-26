@@ -930,6 +930,7 @@ function pop(on, keyboard) {
   $("new").setAttribute("aria-expanded", on);
   if (on) {
     openHistory(false);
+    $("days").last = null; // no glide when the panel opens
     form();
     if (keyboard) $("days").querySelector("[aria-pressed=true]").focus();
   } else {
@@ -1126,6 +1127,7 @@ function view() {
         : a.removeAttribute("aria-current"),
     );
   if (v !== "plan") stop();
+  for (const seg of document.querySelectorAll("main .seg")) seg.last = null; // no glide on a new tab
   openMenu(false);
   // Plan and GA share the two pickers, so they move to the page that is open.
   if (v === "plan") {
@@ -1299,6 +1301,28 @@ addEventListener("hashchange", () => {
   view();
   scrollTo(0, 0);
 });
+// Move the pill of a segmented control to the chosen option. It glides only when the choice changes.
+function glide(seg) {
+  const chosen = seg.querySelector('[aria-pressed="true"], [aria-current]');
+  if (!chosen || !seg.offsetWidth) return;
+  const index = [...seg.children].indexOf(chosen),
+    left = chosen.offsetLeft,
+    place = `${left} ${chosen.offsetWidth} ${seg.offsetWidth}`;
+  if (place === seg.last?.place) return;
+  const from = seg.last?.index ?? index;
+  seg.dataset.glide = index > from ? "right" : index < from ? "left" : "still";
+  seg.style.setProperty("--left", left + "px");
+  seg.style.setProperty("--right", seg.offsetWidth - left - chosen.offsetWidth + "px");
+  seg.last = { index, place };
+}
+for (const seg of document.querySelectorAll(".seg")) {
+  new MutationObserver(() => glide(seg)).observe(seg, {
+    subtree: true,
+    childList: true,
+    attributeFilter: ["aria-pressed", "aria-current"],
+  });
+  new ResizeObserver(() => glide(seg)).observe(seg);
+}
 let sized = 0;
 new ResizeObserver(() => {
   const w = innerWidth + "x" + map.clientHeight + "x" + $("dock").offsetHeight;

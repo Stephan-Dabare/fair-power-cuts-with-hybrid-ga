@@ -159,6 +159,7 @@ button:active {
 
 /* segmented control */
 .seg {
+  position: relative;
   display: flex;
   background: var(--fill);
   border-radius: 12px;
@@ -166,6 +167,7 @@ button:active {
 }
 .seg button,
 .seg a {
+  position: relative; /* above the pill */
   flex: 1 1 auto;
   min-height: 38px;
   padding: 0 14px;
@@ -177,12 +179,25 @@ button:active {
   display: grid;
   place-items: center;
   white-space: nowrap;
-  transition: background 0.2s;
 }
-.seg [aria-pressed="true"],
-.seg [aria-current] {
+/* The pill behind the chosen option. glide() in app.js sets its two edges. The front edge moves faster. */
+.seg[data-glide]::before {
+  content: "";
+  position: absolute;
+  inset: 3px var(--right) 3px var(--left);
+  border-radius: 9px;
   background: light-dark(#fff, #4a4c53);
   box-shadow: 0 1px 4px #0000001f;
+}
+.seg[data-glide="right"]::before {
+  transition:
+    right 0.2s ease-out,
+    left 0.38s ease-in-out;
+}
+.seg[data-glide="left"]::before {
+  transition:
+    left 0.2s ease-out,
+    right 0.38s ease-in-out;
 }
 
 /* header */
@@ -1577,7 +1592,8 @@ footer button {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  .seg::before {
     transition: none !important;
   }
   #sweep.on {
