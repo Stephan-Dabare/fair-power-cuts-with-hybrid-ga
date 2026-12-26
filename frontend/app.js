@@ -2,8 +2,20 @@ const $ = (i) => document.getElementById(i),
   NS = [0, 1, 2, 3, 4, 5],
   EV = [0, 1, 2, 3, 4],
   calm = matchMedia("(prefers-reduced-motion:reduce)");
-const SHARE = DATA.share,
-  KEY = new Set(DATA.essential.map((a) => a - 1)),
+
+/* ---------- the API ---------- */
+const get = (address) => fetch(address).then((answer) => answer.json());
+const post = (address, settings) =>
+  fetch(address, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(settings),
+  }).then((answer) => answer.json());
+const { areas, planning_days: DAYS } = await get("/api/setup");
+const getForecast = (day) => get(`/api/forecast?day=${DAYS[day]}`);
+
+const SHARE = areas.map((a) => a.share),
+  KEY = new Set(areas.filter((a) => a.essential).map((a) => a.area - 1)),
   ALL = SHARE.map((_, i) => i);
 const PRI = [
   ["Our choice", 50, 30, 20],
@@ -12,36 +24,22 @@ const PRI = [
   ["Essential first", 30, 50, 20],
   ["Fairness first", 30, 20, 50],
 ];
-const NAMES = ["Hybrid GA", "Local search", "Smart rota", "Protected rota", "Simple rota"],
+const NAMES = ["Hybrid GA", "Plain GA", "Local search", "Smart timetable", "Simple timetable"],
   WEEKS = ["Good", "Typical", "Bad"];
-// The names on the page. The saved runs use the names from the code.
-const LABEL = {
-    "Smart rota": "Smart timetable",
-    "Protected rota": "Protected timetable",
-    "Simple rota": "Simple timetable",
-  },
-  label = (n) => LABEL[n] || n;
-const start0 = {
-  day: 0,
-  pri: 0,
-  method: "Hybrid GA",
-  ev: 0,
-  hr: 2,
-  week: 1,
-  area: null,
-  made: { day: 0, pri: 0 },
-};
-let S = structuredClone(start0),
+const FIRST = { day: DAYS.indexOf("2024-05-02"), pri: 0 }; // the run when the page opens
+let S = { ...FIRST, method: "Hybrid GA", ev: 0, hr: 2, week: 1, area: null, made: FIRST },
   timer = 0,
   busy = 0,
   stepOn = 0;
-const num = (x) => Math.round(x).toLocaleString("en-GB"),
-  day = () => DATA.days[S.made.day];
+let forecast = await getForecast(FIRST.day),
+  timetables = null, // filled by the first GA run
+  history = [];
+const num = (x) => Math.round(x).toLocaleString("en-GB");
 const at = (first, e) => {
     const [y, m, d] = first.split("-");
     return new Date(y, m - 1, +d + e);
   },
-  date = (e, o) => at(day().first, e).toLocaleDateString("en-GB", o),
+  date = (e, o) => at(DAYS[S.made.day], e).toLocaleDateString("en-GB", o),
   hour = (h) => 17 + h + ":00";
 const PLUS = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1v8M1 5h8"/></svg>';
 
@@ -51,25 +49,9 @@ const split = (list) => {
   for (const x of list) x > 60 ? hours.push([]) : hours.at(-1).push(x - 1);
   return hours;
 };
-const plans = DATA.days.map((d) =>
-  d.runs.map((r) => {
-    const lists = {
-      "Hybrid GA": r.hybrid,
-      "Local search": r.local,
-      "Smart rota": d.smart,
-      ...DATA.rotas,
-    };
-    return Object.fromEntries(
-      NAMES.map((n) => [
-        n,
-        { plan: lists[n].map(split), m: r.scores[n], cost: 1 / r.scores[n][3] - 1 },
-      ]),
-    );
-  }),
-);
-const results = () => plans[S.made.day][S.made.pri],
-  plan = () => results()[S.method].plan,
-  need = (e, h, w = S.week) => day().shortage[w][e][h];
+const EMPTY = EV.map(() => NS.map(() => []));
+const plan = () => (timetables ? timetables[S.method].plan : EMPTY),
+  need = (e, h, w = S.week) => forecast.shortage[WEEKS[w].toLowerCase()][e][h];
 function run(e, h) {
   const mw = need(e, h),
     off = [],
@@ -78,7 +60,7 @@ function run(e, h) {
   for (const a of plan()[e][h]) {
     if (c < mw) {
       off.push(a);
-      c += SHARE[a] * day().forecast[e][h];
+      c += SHARE[a] * forecast.demand[e][h];
     } else wait.push(a);
   }
   return { mw, off, wait, cov: Math.min(c, mw), left: Math.max(mw - c, 0) };
@@ -433,8 +415,8 @@ function draw() {
   if (S.area !== null) sel.setAttribute("d", MAP.areas[S.area][0]);
   $("clock").innerHTML =
     `<b>${hour(S.hr)}</b><span>${date(S.ev, { weekday: "long", day: "numeric", month: "long" })}</span>`;
-  $("method").firstElementChild.textContent = label(S.method);
-  $("method").setAttribute("aria-label", "Timetable: " + label(S.method));
+  $("method").firstElementChild.textContent = S.method;
+  $("method").setAttribute("aria-label", "Timetable: " + S.method);
   $("week").innerHTML = pressed(
     WEEKS.map((w) => w + " week"),
     S.week,
@@ -488,7 +470,7 @@ function draw() {
     EV.map((e) => date(e, { weekday: innerWidth < 700 ? "short" : "long" })),
     S.ev,
   );
-  $("rota").innerHTML = NS.map((h) => {
+  $("timetable").innerHTML = NS.map((h) => {
     const r = run(S.ev, h);
     return `<div class="hrrow ${h === S.hr ? "now" : ""}"><b>${hour(h)}</b><ul class="chips">${r.off.map((a) => chip(a, "cut")).join("")}${r.wait.map((a) => chip(a, "")).join("")}</ul><span class="note">${r.mw ? num(r.mw) + " MW short" : "No shortage"}</span></div>`;
   }).join("");
@@ -633,7 +615,7 @@ const rowsOf = (list, show, max = Math.max(...list.map((r) => r[1]))) =>
   list
     .map(
       ([n, v, t]) =>
-        `<div class="row ${n === "Hybrid GA" ? "us" : ""}"><span>${label(n)}</span><span>${t || show(v)}</span><i style="width:${(100 * v) / max}%"></i></div>`,
+        `<div class="row ${n === "Hybrid GA" ? "us" : ""}"><span>${n}</span><span>${t || show(v)}</span><i style="width:${(100 * v) / max}%"></i></div>`,
     )
     .join("") +
   "</div>";
@@ -712,11 +694,15 @@ function drawSteps() {
     `<p class="say2">${say}</p><div class="pic" aria-hidden="true">${pic()}</div>`;
 }
 function drawGA() {
-  if ($("v-ga").hidden) return;
-  const res = results(),
+  if ($("v-ga").hidden || !timetables) return;
+  const res = timetables,
     e = S.ev,
     off = new Set(NS.flatMap((h) => run(e, h).off)),
-    name = label(S.method);
+    title = {
+      "Hybrid GA": "hybrid GA's timetable",
+      "Plain GA": "plain GA's timetable",
+      "Local search": "local search timetable",
+    };
   $("eve4").innerHTML = pressed(
     EV.map((e) => date(e, { weekday: "short" })),
     e,
@@ -729,14 +715,14 @@ function drawGA() {
     .join("");
   $("cutkey").textContent = `Cut in a ${WEEKS[S.week].toLowerCase()} week`;
   const w = PRI[S.made.pri].slice(1).map((x) => (x === 33 ? 1 / 3 : x / 100)),
-    me = res[S.method].m,
-    base = res["Simple rota"].m,
+    me = res[S.method].scores,
+    base = res["Simple timetable"].scores,
     part = [0, 1, 2].map((i) => me[i] / base[i]),
     cost = part.reduce((t, x, i) => t + w[i] * x, 0),
-    fitOf = (n) => 1 / (1 + res[n].m.slice(0, 3).reduce((t, x, i) => t + (w[i] * x) / base[i], 0)),
+    fitOf = (n) => res[n].fitness,
     d = (x) => x.toFixed(3);
   $("calc").innerHTML =
-    `<span class="eyebrow">Fitness function</span><h3>Fitness of the ${S.method === "Hybrid GA" ? "hybrid GA's timetable" : S.method === "Local search" ? "local search timetable" : name.toLowerCase()}</h3><div class="scroll"><table><thead><tr><th>Goal</th><th>This one</th><th>Simple</th><th>Ratio</th><th>Weight</th></tr></thead><tbody>${[
+    `<span class="eyebrow">Fitness function</span><h3>Fitness of the ${title[S.method] || S.method.toLowerCase()}</h3><div class="scroll"><table><thead><tr><th>Goal</th><th>This one</th><th>Simple</th><th>Ratio</th><th>Weight</th></tr></thead><tbody>${[
       ["Shortage not covered, MWh", num],
       ["Hours cut in essential areas", (x) => x.toFixed(1)],
       ["Unfairness between areas", (x) => x.toFixed(2)],
@@ -751,7 +737,7 @@ function drawGA() {
   const order = [...NAMES].sort((a, b) => fitOf(b) - fitOf(a)),
     max = fitOf(order[0]);
   $("cost").innerHTML =
-    `<div class="rows">${order.map((n) => `<button type="button" class="row ${n === "Hybrid GA" ? "us" : ""}" data-n="${n}" aria-pressed="${n === S.method}"><span>${label(n)}</span><span>${d(fitOf(n))}</span><i style="width:${(100 * fitOf(n)) / max}%"></i></button>`).join("")}</div>`;
+    `<div class="rows">${order.map((n) => `<button type="button" class="row ${n === "Hybrid GA" ? "us" : ""}" data-n="${n}" aria-pressed="${n === S.method}"><span>${n}</span><span>${d(fitOf(n))}</span><i style="width:${(100 * fitOf(n)) / max}%"></i></button>`).join("")}</div>`;
   drawHistory();
 }
 function frame(id, min, max, step, unit, show = num) {
@@ -771,18 +757,17 @@ function frame(id, min, max, step, unit, show = num) {
 function drawForecast() {
   if ($("v-forecast").hidden) return;
   const {
-      shortage: [low, typ, bad],
-      demand: [dl, dh],
-      forecast,
-    } = day(),
+      demand,
+      shortage: { typical: typ, bad },
+    } = forecast,
     e = S.ev,
     name = date(e, { weekday: "long" }),
     top = (a) => a.indexOf(Math.max(...a)),
     mw = (x) => num(x) + "\u00a0MW";
-  const d = top(forecast[e]),
+  const d = top(demand[e]),
     t = top(typ[e]),
     b = top(bad[e]),
-    most = Math.max(...forecast.flat()),
+    most = Math.max(...demand.flat()),
     worst = Math.max(...bad.flat());
   $("eve3").innerHTML = pressed(
     EV.map((e) => date(e, { weekday: innerWidth < 700 ? "short" : "long" })),
@@ -790,7 +775,7 @@ function drawForecast() {
   );
   $("fhead").textContent = `${name}'s forecast`;
   $("dsay").innerHTML =
-    `Most power is needed at <b>${hour(d)}</b>, about <b>${mw(forecast[e][d])}</b>.`;
+    `Most power is needed at <b>${hour(d)}</b>, about <b>${mw(demand[e][d])}</b>.`;
   $("ssay").innerHTML =
     (typ[e][t] > 0
       ? `Up to <b>${mw(typ[e][t])}</b> in a typical week`
@@ -801,8 +786,8 @@ function drawForecast() {
     col(
       h,
       h === d,
-      `About ${num(forecast[e][h])} MW needed`,
-      `<b>${num(forecast[e][h])}</b><i class="need" style="height:${(82 * forecast[e][h]) / most}%"></i>`,
+      `About ${num(demand[e][h])} MW needed`,
+      `<b>${num(demand[e][h])}</b><i class="need" style="height:${(82 * demand[e][h]) / most}%"></i>`,
     ),
   ).join("");
   $("scols").innerHTML = NS.map((h) =>
@@ -819,9 +804,9 @@ function drawForecast() {
     `<table><thead><tr><th>Evening</th>${NS.map((h) => `<th>${hour(h)}</th>`).join("")}</tr></thead><tbody>${EV.map((e) => `<tr><th>${date(e, { weekday: "long" })}</th>${NS.map((h) => `<td>${num(typ[e][h])}<br><span class="note">${num(bad[e][h])}</span></td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 function drawHistory() {
-  if ($("v-ga").hidden) return;
+  if ($("v-ga").hidden || !timetables) return;
   if (!$("hist").clientWidth) return requestAnimationFrame(drawHistory);
-  const hist = day().runs[S.made.pri].history,
+  const hist = history,
     n = hist.length - 1,
     lo = Math.floor(10 * Math.min(...hist.map((p) => p[2]))) / 10,
     hi = Math.ceil(10 * hist[n][1]) / 10,
@@ -871,14 +856,10 @@ addEventListener("pointermove", (e) => {
 
 /* ---------- new plan ---------- */
 function form() {
-  $("days").innerHTML = DATA.days
-    .map((d, i) => [d.first, i])
-    .sort()
-    .map(
-      ([f, i]) =>
-        `<button type="button" data-i="${i}" aria-pressed="${i === S.day}">${at(f, 0).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</button>`,
-    )
-    .join("");
+  $("days").innerHTML = DAYS.map(
+    (d, i) =>
+      `<button type="button" data-i="${i}" aria-pressed="${i === S.day}">${at(d, 0).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</button>`,
+  ).join("");
   $("pris").innerHTML = PRI.map(
     ([n, ...v], i) =>
       `<button type="button" data-i="${i}" aria-pressed="${i === S.pri}" aria-label="${n}: safety ${v[0]}, essential ${v[1]}, fairness ${v[2]}"><span>${n}</span><span class="mix">${v.map((x) => `<i style="flex:${x}">${x}</i>`).join("")}</span></button>`,
@@ -927,54 +908,71 @@ $("pris").onclick = (e) => {
     $("pris").children[S.pri].focus();
   }
 };
+/* ---------- run the GA ---------- */
+async function runGA() {
+  const made = { day: S.day, pri: S.pri };
+  busy = 1;
+  $("form").hidden = true;
+  $("work").hidden = false;
+  $("new").disabled = true;
+  $("curve").innerHTML = "";
+  $("sweep").classList.add("on");
+  let seconds = 0;
+  const say = () =>
+    ($("gen").textContent = `Hybrid GA, Plain GA and local search are running: ${seconds++} s`);
+  say();
+  const counter = setInterval(say, 1000);
+
+  const answer = await post("/api/run", { day: DAYS[made.day], weights: PRI[made.pri].slice(1) });
+  forecast = await getForecast(made.day);
+  clearInterval(counter);
+  timetables = Object.fromEntries(
+    NAMES.map((n) => {
+      const t = answer.timetables[n];
+      const scores = [t.not_covered, t.essential_hours, t.unfairness];
+      return [n, { plan: t.plan.map(split), scores, fitness: t.fitness }];
+    }),
+  );
+  const { best, average } = answer.history;
+  history = best.map((b, i) => [i, b, average[i]]);
+  S = { ...S, ...made, made, method: "Hybrid GA", ev: 0, hr: 2 };
+  await drawSearch();
+
+  busy = 0;
+  $("form").hidden = false;
+  $("work").hidden = true;
+  $("new").disabled = false;
+  $("sweep").classList.remove("on");
+  document.body.classList.remove("waiting");
+  pop(false);
+  state = ALL.map(() => "");
+  draw();
+}
+// Draw the best fitness of the finished search, one generation at a time.
+async function drawSearch() {
+  const last = history.length - 1,
+    lo = history[0][1],
+    hi = history[last][1],
+    points = history.map(
+      ([g, best]) => `${(g * 330) / last},${104 - (98 * (best - lo)) / (hi - lo)}`,
+    );
+  for (let g = 0; g <= last; g++) {
+    $("gen").textContent = `Generation ${g} of ${last}. Best fitness ${history[g][1].toFixed(3)}`;
+    $("curve").innerHTML =
+      `<path d="M0 109H330" stroke="var(--line)" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${points.slice(0, g + 1).join(" ")}"/>`;
+    await new Promise((next) => setTimeout(next, 80));
+  }
+}
 $("make").onclick = () => {
   if (busy) return;
   stop();
-  busy = 1;
   S.area = null;
   auto = false;
   location.hash = "plan";
   scrollTo({ top: 0 });
   go(CX, CY, 0);
   draw();
-  $("form").hidden = true;
-  $("work").hidden = false;
-  $("new").disabled = true;
-  $("sweep").classList.add("on");
-  const made = { day: S.day, pri: S.pri },
-    hist = DATA.days[made.day].runs[made.pri].history,
-    lo = hist[0][1],
-    hi = hist.at(-1)[1];
-  let g = 0;
-  const done = () => {
-    busy = 0;
-    $("form").hidden = false;
-    $("work").hidden = true;
-    $("new").disabled = false;
-    $("sweep").classList.remove("on");
-  };
-  const step = () => {
-    const best = hist[g++][1];
-    $("gen").textContent =
-      `Generation ${g - 1} of ${hist.length - 1}. Best fitness ${best.toFixed(3)}`;
-    $("curve").innerHTML =
-      `<path d="M0 109H330" stroke="var(--line)" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${hist
-        .slice(0, g)
-        .map((p, i) => (i * 330) / (hist.length - 1) + "," + (104 - (98 * (p[1] - lo)) / (hi - lo)))
-        .join(" ")}"/>`;
-    if (g < hist.length) return setTimeout(step, 130);
-    setTimeout(() => {
-      done();
-      S.made = made;
-      S.method = "Hybrid GA";
-      S.ev = 0;
-      S.hr = 2;
-      pop(false);
-      state = ALL.map(() => "");
-      draw();
-    }, 350);
-  };
-  step();
+  runGA();
 };
 
 /* ---------- light and dark ---------- */
@@ -1044,7 +1042,7 @@ $("mbf").innerHTML = rowsOf(
     ["Local search", 0.76],
     ["Hybrid GA", 0.758],
     ["Plain GA", 0.755],
-    ["Smart rota", 0.693],
+    ["Smart timetable", 0.693],
   ],
   (v) => v.toFixed(3),
   1,
@@ -1069,10 +1067,10 @@ $("tiny2").innerHTML = rowsOf(
 );
 $("real").innerHTML = rowsOf(
   [
-    ["Smart rota", 0.56],
+    ["Smart timetable", 0.56],
     ["Local search", 0.63],
     ["Hybrid GA", 0.74],
-    ["Simple rota", 1],
+    ["Simple timetable", 1],
   ],
   (v) => v.toFixed(2),
 );
@@ -1089,10 +1087,10 @@ const focus = (q) => document.querySelector(q)?.focus({ preventScroll: true });
 // Plan menu: the button keeps its place, and the list opens from it.
 const ABOUT = {
   "Hybrid GA": "GA plus local search",
+  "Plain GA": "GA without local search",
   "Local search": "Improves one timetable",
-  "Smart rota": "Rule: fill the neediest hour",
-  "Protected rota": "Simple, with essential areas last",
-  "Simple rota": "Areas take turns in order",
+  "Smart timetable": "Rule: fill the neediest hour",
+  "Simple timetable": "Areas take turns in order",
 };
 let on = 0;
 const menu = $("menu"),
@@ -1107,7 +1105,7 @@ function openMenu(yes, back) {
   if (yes) {
     menu.innerHTML = NAMES.map(
       (n, i) =>
-        `<li id="opt${i}" role="option" data-i="${i}" aria-selected="${n === S.method}">${label(n)}<small>${ABOUT[n]}</small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.500 3.500L13 4.500"/></svg></li>`,
+        `<li id="opt${i}" role="option" data-i="${i}" aria-selected="${n === S.method}">${n}<small>${ABOUT[n]}</small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.500 3.500L13 4.500"/></svg></li>`,
     ).join("");
     mark(NAMES.indexOf(S.method));
     menu.focus({ preventScroll: true });
@@ -1185,7 +1183,7 @@ $("info").onclick = (e) => {
   choose(+b.dataset.a);
   focus("#back");
 };
-$("rota").onclick = (e) => {
+$("timetable").onclick = (e) => {
   const b = e.target.closest("button");
   if (b) choose(+b.dataset.a, true);
 };
@@ -1228,3 +1226,5 @@ new ResizeObserver(() => {
   drawHistory();
 }).observe(document.body);
 view();
+pop(true);
+runGA();

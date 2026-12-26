@@ -915,7 +915,7 @@ h1 svg {
   color: var(--soft);
   opacity: 1;
 }
-#rota {
+#timetable {
   display: grid;
 }
 .hrrow {
@@ -1990,4 +1990,12 @@ button.row[aria-pressed="true"] {
   #eve3 {
     width: 100%;
   }
+}
+
+/* until the first GA run is finished */
+.waiting #side > *,
+.waiting #dock > *,
+.waiting .sec,
+.waiting #v-ga > .wrap {
+  visibility: hidden;
 }
