@@ -84,10 +84,9 @@ Last updated: 2026-12-26
 | 14.1 | Define success | Done | Used the lecture's rule: at least 10% better than the smart timetable. |
 | 14.2 | Write the final test | Done | Wrote the test and pushed it before running it. |
 | 14.3 | Run the final test | Done | Ran 600 searches on 10 days of the final year. |
-| 14.4 | Do three extra checks | Done | Checked real weeks, other weights and areas, and tiny problems. |
-| 14.5 | Write down the results | Done | Recorded the SR, the MBF, the checks and the weaknesses. |
-| 14.6 | Simplify the code | Done | Removed repeated code and checks that did nothing. The results stayed the same. |
-| 14.7 | Rename the code folder | Done | Renamed `scripts` to `app`, ready for the API. |
+| 14.4 | Write down the results | Done | Recorded the SR, the MBF and the weaknesses. |
+| 14.5 | Simplify the code | Done | Removed repeated code and checks that did nothing. The results stayed the same. |
+| 14.6 | Rename the code folder | Done | Renamed `scripts` to `app`, ready for the API. |
 | **15** | **API and simple interface** | **Done** | |
 | 15.1 | Rename rota to timetable | Done | Used the lectures' word "timetable" in the code, tests and docs. |
 | 15.2 | Start the API | Done | Added FastAPI and a first address that returns the 60 areas and the planning days. |
