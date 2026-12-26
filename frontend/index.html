@@ -337,31 +337,31 @@
         <div class="wrap">
           <h2>Test results</h2>
           <p class="lead" style="max-width: 86ch">
-            The hybrid GA beat the smart timetable by 10% or more in 140 of 200 runs. Each method
-            ran 20 times on each of 10 planning days, with about 5,000 timetables per run.
+            The hybrid GA beat the greedy method by 10% or more in 160 of 200 runs. Each method ran
+            20 times on each of 10 planning days, with about 5,000 timetables per run.
           </p>
           <div class="grid2 lift">
             <div class="card res">
               <h3>Success rate (SR)</h3>
-              <p class="formula"><em>140 / 200 =</em> 70%</p>
+              <p class="formula"><em>160 / 200 =</em> 80%</p>
               <p class="note">
                 Successful runs divided by all runs. A run succeeds if its cost is at least 10%
-                below the smart timetable's.
+                below the greedy method's.
               </p>
               <div id="sr"></div>
               <p class="end">
-                Almost every run succeeded on 7 of the days, and none did on the other 3.
+                Every hybrid GA run succeeded on 8 of the days, and none did on the other 2.
               </p>
             </div>
             <div class="card res">
               <h3>Mean best fitness (MBF)</h3>
-              <p class="formula">0.758</p>
+              <p class="formula">0.627</p>
               <p class="note">
                 The best fitness of each run, averaged over all 200 runs. Higher is better.
               </p>
               <div id="mbf"></div>
               <p class="end">
-                The gain over the smart timetable is unlikely to be luck (t-test,
+                The gain over the greedy method is unlikely to be luck (t-test,
                 p&nbsp;=&nbsp;0.005).
               </p>
             </div>

@@ -1030,19 +1030,19 @@ function view() {
 const pc = (v) => v + "%";
 $("sr").innerHTML = rowsOf(
   [
-    ["Local search", 70, "70%"],
-    ["Hybrid GA", 70, "70%"],
-    ["Plain GA", 69.5, "69.5%"],
+    ["Local search", 80, "80%"],
+    ["Hybrid GA", 80, "80%"],
+    ["Plain GA", 73.5, "73.5%"],
   ],
   pc,
   100,
 );
 $("mbf").innerHTML = rowsOf(
   [
-    ["Local search", 0.76],
-    ["Hybrid GA", 0.758],
-    ["Plain GA", 0.755],
-    ["Smart timetable", 0.693],
+    ["Local search", 0.629],
+    ["Hybrid GA", 0.627],
+    ["Plain GA", 0.622],
+    ["Greedy method", 0.533],
   ],
   (v) => v.toFixed(3),
   1,
