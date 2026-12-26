@@ -94,6 +94,7 @@ Last updated: 2026-12-26
 | 15.3 | Add the forecast | Done | Added an address that returns the demand forecast and the good, typical and bad shortages. |
 | 15.4 | Run the GA from the API | Done | Added an address that runs all the methods for a day and weights, and returns the timetables, scores and fitness history. |
 | 15.5 | Add the Power Share page | Done | Put my page design in `frontend` and served it with FastAPI, still with saved data. |
+| 15.6 | Connect the page to the API | Done | Replaced the saved data with live answers from the API. Run GA now runs my real code. |
 | 16 | Modular diagram, report and viva preparation | To do | |
 
 ## Decisions
