@@ -655,10 +655,13 @@ h1 svg {
 }
 .pickm {
   position: relative;
+  flex: 1;
 }
 #method {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  width: 100%;
   gap: 10px;
   min-height: 40px;
   padding: 0 14px 0 16px;
@@ -684,7 +687,7 @@ h1 svg {
   z-index: 10;
   right: 0;
   top: calc(100% + 8px);
-  width: 264px;
+  width: 100%;
   margin: 0;
   padding: 6px;
   list-style: none;
@@ -1702,7 +1705,7 @@ sup {
 }
 #steps {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   gap: 6px;
   margin-top: 20px;
 }
@@ -1739,7 +1742,7 @@ sup {
 }
 #loop {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   gap: 6px;
   margin-top: 8px;
   font-size: 13px;
@@ -1748,14 +1751,14 @@ sup {
   text-align: center;
 }
 #loop span {
-  grid-column: 2/8;
+  grid-column: 2 / var(--n);
   border: solid var(--line);
   border-width: 0 2px 2px;
   border-radius: 0 0 10px 10px;
   height: 12px;
 }
 #loop b {
-  grid-column: 2/8;
+  grid-column: 2 / var(--n);
   font-weight: 550;
 }
 #step {

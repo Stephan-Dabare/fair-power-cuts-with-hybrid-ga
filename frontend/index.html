@@ -140,7 +140,6 @@
           </div>
           <aside id="side" class="card">
             <div class="top">
-              <span class="note">Timetable</span>
               <div class="pickm">
                 <button
                   type="button"
@@ -190,7 +189,7 @@
             <a href="#ga"
               ><div>
                 <span class="eyebrow">Optimisation</span>
-                <h3>Hybrid GA</h3>
+                <h3>Genetic algorithm</h3>
               </div>
               <dl>
                 <dt>In</dt>
@@ -274,7 +273,7 @@
 
       <section id="v-ga" class="page" hidden>
         <div class="wrap">
-          <h2>Hybrid genetic algorithm</h2>
+          <h2>Genetic algorithm</h2>
           <p class="lead">
             There are about 10<sup>444</sup> possible timetables, far too many to check one by one.
           </p>
@@ -303,10 +302,10 @@
           </div>
 
           <div class="card" style="margin-top: 20px">
-            <span class="eyebrow">Hybrid GA = GA + local search</span>
+            <span class="eyebrow" id="ganame"></span>
             <h3>GA steps</h3>
             <div id="steps" role="group" aria-label="Steps of the GA"></div>
-            <div id="loop"><span></span><b>Repeats for 23 generations</b></div>
+            <div id="loop"><span></span><b id="repeats"></b></div>
             <div id="step" aria-live="polite"></div>
           </div>
 
@@ -337,32 +336,34 @@
         <div class="wrap">
           <h2>Test results</h2>
           <p class="lead" style="max-width: 86ch">
-            The hybrid GA beat the greedy method by 10% or more in 160 of 200 runs. Each method ran
-            20 times on each of 10 planning days, with about 5,000 timetables per run.
+            The hybrid GA with hill climbing beat the greedy method by 10% or more in 156 of 200
+            runs. Each GA ran 20 times on each of 10 planning days, with about 5,000 timetables per
+            run.
           </p>
           <div class="grid2 lift">
             <div class="card res">
               <h3>Success rate (SR)</h3>
-              <p class="formula"><em>160 / 200 =</em> 80%</p>
+              <p class="formula"><em>156 / 200 =</em> 78%</p>
               <p class="note">
                 Successful runs divided by all runs. A run succeeds if its cost is at least 10%
                 below the greedy method's.
               </p>
               <div id="sr"></div>
               <p class="end">
-                Every hybrid GA run succeeded on 8 of the days, and none did on the other 2.
+                The hill climbing hybrid succeeded in every run on 7 days. On 2 days, no GA run did.
               </p>
             </div>
             <div class="card res">
               <h3>Mean best fitness (MBF)</h3>
-              <p class="formula">0.627</p>
+              <p class="formula">0.625</p>
               <p class="note">
                 The best fitness of each run, averaged over all 200 runs. Higher is better.
               </p>
               <div id="mbf"></div>
               <p class="end">
-                The gain over the greedy method is unlikely to be luck (t-test,
-                p&nbsp;=&nbsp;0.005).
+                The hill climbing hybrid beat the plain GA on all 10 days (t-test,
+                p&nbsp;=&nbsp;0.014). The tabu search hybrid and the plain GA are a tie
+                (p&nbsp;=&nbsp;0.314).
               </p>
             </div>
           </div>

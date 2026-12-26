@@ -24,7 +24,13 @@ const PRI = [
   ["Essential first", 30, 50, 20],
   ["Fairness first", 30, 20, 50],
 ];
-const NAMES = ["Plain GA", "Hybrid GA", "Local search", "Greedy method"],
+const NAMES = [
+    "Plain GA",
+    "Hybrid GA with hill climbing",
+    "Hybrid GA with tabu search",
+    "Greedy method",
+  ],
+  BEST = "Hybrid GA with hill climbing", // the best method in the final test
   WEEKS = ["Good", "Typical", "Bad"];
 const FIRST = { day: DAYS.indexOf("2024-05-02"), pri: 0 }; // the run when the page opens
 let S = { ...FIRST, method: "Plain GA", ev: 0, hr: 2, week: 1, area: null, made: FIRST },
@@ -33,7 +39,7 @@ let S = { ...FIRST, method: "Plain GA", ev: 0, hr: 2, week: 1, area: null, made:
   stepOn = 0;
 let forecast = await getForecast(FIRST.day),
   timetables = null, // filled by the first GA run
-  history = [];
+  histories = {};
 const num = (x) => Math.round(x).toLocaleString("en-GB");
 const at = (first, e) => {
     const [y, m, d] = first.split("-");
@@ -615,7 +621,7 @@ const rowsOf = (list, show, max = Math.max(...list.map((r) => r[1]))) =>
   list
     .map(
       ([n, v, t]) =>
-        `<div class="row ${n === "Hybrid GA" ? "us" : ""}"><span>${n}</span><span>${t || show(v)}</span><i style="width:${(100 * v) / max}%"></i></div>`,
+        `<div class="row ${n === BEST ? "us" : ""}"><span>${n}</span><span>${t || show(v)}</span><i style="width:${(100 * v) / max}%"></i></div>`,
     )
     .join("") +
   "</div>";
@@ -636,32 +642,61 @@ const child = (() => {
   return out;
 })();
 const swap = (l, a, b) => l.map((x, i) => (i === a ? l[b] : i === b ? l[a] : x)),
-  dots = (f) =>
-    `<div class="dots">${Array.from({ length: 20 }, (_, i) => `<i class="${f(i)}"></i>`).join("")}</div>`;
-const STEPS = [
+  dots = (size, f) =>
+    `<div class="dots">${Array.from({ length: size }, (_, i) => `<i class="${f(i)}"></i>`).join("")}</div>`;
+// The settings of every GA in app/optimisation/hybrid.py. Crossover and mutation are in percent.
+const GAS = {
+  "Plain GA": { size: 10, players: 5, crossover: 45, mutation: 91 },
+  "Hybrid GA with hill climbing": {
+    size: 10,
+    players: 5,
+    crossover: 65,
+    mutation: 44,
+    search: "Hill climbing",
+    how: "Check 50 neighbours of the best timetable and move to the best one. Stop when none is better, or after 16 steps.",
+  },
+  "Hybrid GA with tabu search": {
+    size: 50,
+    players: 3,
+    crossover: 51,
+    mutation: 54,
+    search: "Tabu search",
+    how: "Check 50 neighbours of the best timetable and move to the best one, even if it is worse. Do not move the same area again. Do this 4 times and keep the best timetable.",
+  },
+};
+// The GA page explains the chosen GA. The greedy method has no GA steps, so then it shows the plain GA.
+const chosenGA = () => (GAS[S.method] ? S.method : "Plain GA");
+const makeSteps = ({ size, players, crossover, mutation, search, how }, generations) => [
   [
     "Initialisation",
-    "Start with 20 timetables: 1 from the greedy method and 19 random.",
-    () => dots((i) => (i < 1 ? "hi" : "")),
+    `Start with ${size} timetables: 1 from the greedy method and ${size - 1} random.`,
+    () => dots(size, (i) => (i < 1 ? "hi" : "")),
   ],
   [
     "Fitness evaluation",
     "Test each timetable on 300 possible weeks. A low cost gives a high fitness.",
     () => `<p class="formula">Fitness = 1 / (1 + cost)</p>`,
   ],
-  [
-    "Local search",
-    "Take the best timetable and try 200 small changes. Keep a change if the fitness does not drop.",
-    () => line("Before", child, [1, 7]) + line("After", swap(child, 1, 7), [1, 7]),
-  ],
+  ...(search
+    ? [
+        [
+          search,
+          how,
+          () => line("Before", child, [1, 7]) + line("Neighbour", swap(child, 1, 7), [1, 7]),
+        ],
+      ]
+    : []),
   [
     "Parent selection",
-    "A tournament picks 5 timetables at random, and the best of them becomes a parent.",
-    () => dots((i) => (i === 8 ? "hi" : [2, 11, 15, 17].includes(i) ? "mid" : "")),
+    `A tournament picks ${players} timetables at random, and the best of them becomes a parent.`,
+    () =>
+      dots(size, (i) =>
+        i === 3 ? "hi" : [1, 8, 5, 6].slice(0, players - 1).includes(i) ? "mid" : "",
+      ),
   ],
   [
     "Crossover",
-    "Order crossover keeps a section of parent 1 and fills in the rest in parent 2's order. It is used 62% of the time.",
+    `Order crossover keeps a section of parent 1 and fills in the rest in parent 2's order. It is used ${crossover}% of the time.`,
     () =>
       line("Parent 1", P1, [3, 4, 5, 6]) +
       line("Parent 2", P2) +
@@ -669,27 +704,36 @@ const STEPS = [
   ],
   [
     "Mutation",
-    "Swap two genes, or move one. This happens to 45% of the children.",
+    `Swap two genes, or move one. This happens to ${mutation}% of the children.`,
     () => line("Before", child, [2, 5]) + line("After", swap(child, 2, 5), [2, 5]),
   ],
   [
     "Survivor selection",
-    "The best 2 always stay (elitism), and 18 children replace the rest.",
-    () => dots((i) => (i < 2 ? "hi" : "mid")),
+    `The best 2 always stay (elitism), and ${size - 2} children replace the rest.`,
+    () => dots(size, (i) => (i < 2 ? "hi" : "mid")),
   ],
   [
     "Termination",
-    "Stop after 23 generations, when about 5,000 timetables have been tried. The best one is the answer.",
+    "Stop when about 5,000 timetables have been tried. The best one is the answer.",
     () =>
-      `<p class="formula">23 generations</p><div class="meter"><i style="width:100%"></i></div>`,
+      `<p class="formula">${generations} generations</p><div class="meter"><i style="width:100%"></i></div>`,
   ],
 ];
 function drawSteps() {
-  $("steps").innerHTML = STEPS.map(
-    ([n], i) =>
-      `<button type="button" data-i="${i}" aria-pressed="${i === stepOn}"><span>${i + 1}</span>${n}</button>`,
-  ).join("");
-  const [, say, pic] = STEPS[stepOn];
+  const name = chosenGA(),
+    generations = histories[name].length - 1,
+    steps = makeSteps(GAS[name], generations);
+  stepOn = Math.min(stepOn, steps.length - 1);
+  $("ganame").textContent = name;
+  $("steps").parentElement.style.setProperty("--n", steps.length);
+  $("repeats").textContent = `Repeats for ${generations} generations`;
+  $("steps").innerHTML = steps
+    .map(
+      ([n], i) =>
+        `<button type="button" data-i="${i}" aria-pressed="${i === stepOn}"><span>${i + 1}</span>${n}</button>`,
+    )
+    .join("");
+  const [, say, pic] = steps[stepOn];
   $("step").innerHTML =
     `<p class="say2">${say}</p><div class="pic" aria-hidden="true">${pic()}</div>`;
 }
@@ -697,12 +741,7 @@ function drawGA() {
   if ($("v-ga").hidden || !timetables) return;
   const res = timetables,
     e = S.ev,
-    off = new Set(NS.flatMap((h) => run(e, h).off)),
-    title = {
-      "Hybrid GA": "hybrid GA's timetable",
-      "Plain GA": "plain GA's timetable",
-      "Local search": "local search timetable",
-    };
+    off = new Set(NS.flatMap((h) => run(e, h).off));
   $("eve4").innerHTML = pressed(
     EV.map((e) => date(e, { weekday: "short" })),
     e,
@@ -722,7 +761,7 @@ function drawGA() {
     fitOf = (n) => res[n].fitness,
     d = (x) => x.toFixed(3);
   $("calc").innerHTML =
-    `<span class="eyebrow">Fitness function</span><h3>Fitness of the ${title[S.method] || S.method.toLowerCase()}</h3><div class="scroll"><table><thead><tr><th>Goal</th><th>This one</th><th>Greedy</th><th>Ratio</th><th>Weight</th></tr></thead><tbody>${[
+    `<span class="eyebrow">Fitness function</span><h3>${S.method}</h3><div class="scroll"><table><thead><tr><th>Goal</th><th>This one</th><th>Greedy</th><th>Ratio</th><th>Weight</th></tr></thead><tbody>${[
       ["Shortage not covered, MWh", num],
       ["Hours cut in essential areas", (x) => x.toFixed(1)],
       ["Unfairness between areas", (x) => x.toFixed(2)],
@@ -737,7 +776,8 @@ function drawGA() {
   const order = [...NAMES].sort((a, b) => fitOf(b) - fitOf(a)),
     max = fitOf(order[0]);
   $("cost").innerHTML =
-    `<div class="rows">${order.map((n) => `<button type="button" class="row ${n === "Hybrid GA" ? "us" : ""}" data-n="${n}" aria-pressed="${n === S.method}"><span>${n}</span><span>${d(fitOf(n))}</span><i style="width:${(100 * fitOf(n)) / max}%"></i></button>`).join("")}</div>`;
+    `<div class="rows">${order.map((n) => `<button type="button" class="row ${n === S.method ? "us" : ""}" data-n="${n}" aria-pressed="${n === S.method}"><span>${n}</span><span>${d(fitOf(n))}</span><i style="width:${(100 * fitOf(n)) / max}%"></i></button>`).join("")}</div>`;
+  drawSteps();
   drawHistory();
 }
 function frame(id, min, max, step, unit, show = num) {
@@ -806,7 +846,7 @@ function drawForecast() {
 function drawHistory() {
   if ($("v-ga").hidden || !timetables) return;
   if (!$("hist").clientWidth) return requestAnimationFrame(drawHistory);
-  const hist = history,
+  const hist = histories[chosenGA()],
     n = hist.length - 1,
     lo = Math.floor(10 * Math.min(...hist.map((p) => p[2]))) / 10,
     hi = Math.ceil(10 * hist[n][1]) / 10,
@@ -820,9 +860,9 @@ function drawHistory() {
     apart = Math.max(0, 34 - (f.y(end[2]) - f.y(end[1]))) / 2;
   f.s.innerHTML =
     f.o +
-    [0, 5, 10, 15, 20, n]
-      .filter((t) => f.W > 500 || t % 10 === 0 || t === n)
-      .filter((t) => t !== 20 || f.W > 500)
+    [0, 0.25, 0.5, 0.75, 1]
+      .filter((share) => f.W > 500 || share * 2 === Math.round(share * 2))
+      .map((share) => Math.round(share * n))
       .map((t) => `<text x="${x(t)}" y="${f.H - 4}" text-anchor="middle">${t}</text>`)
       .join("") +
     `<text x="${f.W}" y="${f.H - 4}" text-anchor="end">generation</text>` +
@@ -918,8 +958,7 @@ async function runGA() {
   $("curve").innerHTML = "";
   $("sweep").classList.add("on");
   let seconds = 0;
-  const say = () =>
-    ($("gen").textContent = `Hybrid GA, Plain GA and local search are running: ${seconds++} s`);
+  const say = () => ($("gen").textContent = `The three GAs are running: ${seconds++} s`);
   say();
   const counter = setInterval(say, 1000);
 
@@ -933,8 +972,8 @@ async function runGA() {
       return [n, { plan: t.plan.map(split), scores, fitness: t.fitness }];
     }),
   );
-  const { best, average } = answer.history;
-  history = best.map((b, i) => [i, b, average[i]]);
+  for (const [name, { best, average }] of Object.entries(answer.histories))
+    histories[name] = best.map((b, i) => [i, b, average[i]]);
   S = { ...S, ...made, made, method: "Plain GA", ev: 0, hr: 2 };
   await drawSearch();
 
@@ -948,15 +987,16 @@ async function runGA() {
   state = ALL.map(() => "");
   draw();
 }
-// Draw the best fitness of the finished search, one generation at a time.
+// Draw the best fitness of the finished plain GA in about 2 seconds.
 async function drawSearch() {
-  const last = history.length - 1,
+  const history = histories[S.method],
+    last = history.length - 1,
     lo = history[0][1],
     hi = history[last][1],
     points = history.map(
       ([g, best]) => `${(g * 330) / last},${104 - (98 * (best - lo)) / (hi - lo)}`,
     );
-  for (let g = 0; g <= last; g++) {
+  for (let g = 0; g <= last; g += Math.ceil(last / 25)) {
     $("gen").textContent = `Generation ${g} of ${last}. Best fitness ${history[g][1].toFixed(3)}`;
     $("curve").innerHTML =
       `<path d="M0 109H330" stroke="var(--line)" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${points.slice(0, g + 1).join(" ")}"/>`;
@@ -1030,24 +1070,24 @@ function view() {
 const pc = (v) => v + "%";
 $("sr").innerHTML = rowsOf(
   [
-    ["Local search", 80, "80%"],
-    ["Hybrid GA", 80, "80%"],
-    ["Plain GA", 73.5, "73.5%"],
+    ["Hybrid GA with hill climbing", 78],
+    ["Hybrid GA with tabu search", 74],
+    ["Plain GA", 73.5],
+    ["Greedy method", 0],
   ],
   pc,
   100,
 );
 $("mbf").innerHTML = rowsOf(
   [
-    ["Local search", 0.629],
-    ["Hybrid GA", 0.627],
+    ["Hybrid GA with hill climbing", 0.625],
+    ["Hybrid GA with tabu search", 0.623],
     ["Plain GA", 0.622],
     ["Greedy method", 0.533],
   ],
   (v) => v.toFixed(3),
   1,
 );
-drawSteps();
 $("steps").onclick = (e) => {
   const b = e.target.closest("button");
   if (b) {
@@ -1059,9 +1099,9 @@ $("steps").onclick = (e) => {
 const focus = (q) => document.querySelector(q)?.focus({ preventScroll: true });
 // Plan menu: the button keeps its place, and the list opens from it.
 const ABOUT = {
-  "Hybrid GA": "GA plus local search",
-  "Plain GA": "GA without local search",
-  "Local search": "Improves one timetable",
+  "Plain GA": "GA on its own",
+  "Hybrid GA with hill climbing": "Only accepts improvements",
+  "Hybrid GA with tabu search": "Remembers its last moves",
   "Greedy method": "Fills the neediest hour first",
 };
 let on = 0;
