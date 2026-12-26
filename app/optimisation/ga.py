@@ -112,6 +112,6 @@ if __name__ == "__main__":
 
     # Compare on new possible weeks that neither plan was built from.
     demand, shortage = make_scenarios(weeks, day, count=1000, seed=1)
-    plans = {"Smart rota": rules["Smart rota"], "Plain GA": best}
+    plans = {"Smart timetable": rules["Smart timetable"], "Plain GA": best}
     print("\nOn 1,000 new possible weeks:")
     print(compare(plans, areas, demand, shortage).round(3).to_string())

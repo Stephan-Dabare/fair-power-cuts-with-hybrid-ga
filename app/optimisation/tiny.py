@@ -37,8 +37,8 @@ def make_problem(number):
     day = choose_days(weeks, CHOOSE, PROBLEMS)[number]
     demand, shortage = make_scenarios(weeks, day, count=100)
     week = demand[:, :1, :HOURS], shortage[:, :1, :HOURS]
-    rota = measure(np.array([[1, 2, 8, 3, 4, 9, 5, 6, 7]]), areas, *week)
-    return lambda plan: 1 / (1 + (WEIGHTS * measure(plan, areas, *week) / rota).sum())
+    simple = measure(np.array([[1, 2, 8, 3, 4, 9, 5, 6, 7]]), areas, *week)
+    return lambda plan: 1 / (1 + (WEIGHTS * measure(plan, areas, *week) / simple).sum())
 
 
 def best_fitness(fitness):

@@ -1,4 +1,4 @@
-"""Compare the hybrid GA with the plain GA, the smart rota and a local search on its own."""
+"""Compare the hybrid GA with the plain GA, the smart timetable and a local search on its own."""
 
 import numpy as np
 import pandas as pd
@@ -31,7 +31,7 @@ def make_plans(areas, demand, shortage, weights=WEIGHTS, seed=0):
     return rules | {
         "Plain GA": run_ga(fitness, start, PLAIN, seed)[0],
         "Hybrid GA": run_ga(fitness, start, HYBRID, seed)[0],
-        "Local search": run_local_search(fitness, rules["Smart rota"], seed=seed),
+        "Local search": run_local_search(fitness, rules["Smart timetable"], seed=seed),
     }
 
 

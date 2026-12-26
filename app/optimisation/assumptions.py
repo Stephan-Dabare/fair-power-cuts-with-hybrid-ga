@@ -34,7 +34,7 @@ def run_case(case, day, seed):
 
     fitness = make_fitness(areas, *make_scenarios(weeks, day, count=1000, seed=1), weights)
     score = {name: fitness(plan) for name, plan in plans.items()}
-    smart = score["Smart rota"]
+    smart = score["Smart timetable"]
     return case, day, cost_cut(score["Hybrid GA"], smart), cost_cut(score["Local search"], smart)
 
 
@@ -46,7 +46,7 @@ if __name__ == "__main__":
     results = pd.DataFrame(rows, columns=["case", "day", "Hybrid GA", "Local search"])
     by_day = results.groupby(["case", "day"], sort=False).mean()
 
-    print("Average cost cut against the smart rota (%), and the hybrid GA's worst day:")
+    print("Average cost cut against the smart timetable (%), and the hybrid GA's worst day:")
     table = by_day.groupby("case", sort=False).mean()
     table["Hybrid GA, worst day"] = by_day["Hybrid GA"].groupby("case", sort=False).min()
     print(table.round(1).to_string())

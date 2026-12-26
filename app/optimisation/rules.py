@@ -3,12 +3,12 @@
 import numpy as np
 import pandas as pd
 
-from app.optimisation.fitness import compare, simple_rota
+from app.optimisation.fitness import compare, simple_timetable
 from app.optimisation.plans import EVENINGS, HOURS, split_into_hours
 from app.simulation.areas import AREAS, make_areas
 from app.simulation.scenarios import load_weeks, make_scenarios
 
-BAD_WEEK = 0.95  # the smart rota prepares for a shortage that only 1 week in 20 exceeds
+BAD_WEEK = 0.95  # the smart timetable prepares for a shortage that only 1 week in 20 exceeds
 
 
 def join_hours(groups):
@@ -19,16 +19,16 @@ def join_hours(groups):
     return evening_list
 
 
-def protected_rota(areas):
-    """The simple rota, but essential areas move to the end of their hour."""
+def protected_timetable(areas):
+    """The simple timetable, but essential areas move to the end of their hour."""
     essential = areas["essential"]
     return np.array([
         join_hours([sorted(group, key=essential.get) for group in split_into_hours(evening_list)])
-        for evening_list in simple_rota()
+        for evening_list in simple_timetable()
     ])
 
 
-def smart_rota(areas, demand, shortage):
+def smart_timetable(areas, demand, shortage):
     """Give each area to the hour that needs it most. Areas cut least so far go first."""
     needed = shortage / demand  # as a share of demand, like the area sizes
     hours_cut = dict.fromkeys(areas.index, 0)
@@ -49,9 +49,9 @@ def smart_rota(areas, demand, shortage):
 def make_rules(areas, demand, shortage):
     """All three rules, by name. The GA also starts from these plans."""
     return {
-        "Simple rota": simple_rota(),
-        "Protected rota": protected_rota(areas),
-        "Smart rota": smart_rota(areas, demand, shortage),
+        "Simple timetable": simple_timetable(),
+        "Protected timetable": protected_timetable(areas),
+        "Smart timetable": smart_timetable(areas, demand, shortage),
     }
 
 

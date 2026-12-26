@@ -12,7 +12,7 @@ from app.optimisation.tune import choose_days
 from app.simulation.areas import make_areas
 from app.simulation.scenarios import load_weeks, make_scenarios
 
-METHODS = ["Smart rota", "Plain GA", "Hybrid GA", "Local search"]
+METHODS = ["Smart timetable", "Plain GA", "Hybrid GA", "Local search"]
 DAYS = 10
 RUNS = 20
 RESULTS = "data/processed/final_test.csv"
@@ -28,9 +28,9 @@ def run_day(day, seed):
 
 
 def summarise(results):
-    """MBF and SR (%) by day. A success cuts the cost of the smart rota by at least 10%."""
+    """MBF and SR (%) by day. A success cuts the cost of the smart timetable by at least 10%."""
     fitness = results[METHODS]
-    success = fitness.apply(cost_cut, smart=fitness["Smart rota"]) >= 10
+    success = fitness.apply(cost_cut, smart=fitness["Smart timetable"]) >= 10
     return fitness.groupby(results["day"]).mean(), 100 * success.groupby(results["day"]).mean()
 
 
@@ -48,7 +48,7 @@ if __name__ == "__main__":
     print("\nSR % by day")
     print(sr.round(0).to_string())
     print("\nPaired t-test on the daily averages, hybrid GA against:")
-    for other in ["Smart rota", "Plain GA", "Local search"]:
+    for other in ["Smart timetable", "Plain GA", "Local search"]:
         gap = mbf["Hybrid GA"] - mbf[other]
         p_value = ttest_rel(mbf["Hybrid GA"], mbf[other]).pvalue
         print(f"  {other:12}  gap {gap.mean():+.4f}  p = {p_value:.3f}")

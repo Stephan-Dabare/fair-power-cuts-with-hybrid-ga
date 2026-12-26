@@ -53,7 +53,7 @@ def run_once(method, settings, day):
     fitness = make_fitness(areas, demand, shortage)
     rules = make_rules(areas, demand, shortage)
     if method == "Local search":
-        plan = run_local_search(fitness, rules["Smart rota"], settings)
+        plan = run_local_search(fitness, rules["Smart timetable"], settings)
     else:
         plan = run_ga(fitness, list(rules.values()), settings)[0]
     return make_fitness(areas, *make_scenarios(weeks, day, count=1000, seed=1))(plan)
