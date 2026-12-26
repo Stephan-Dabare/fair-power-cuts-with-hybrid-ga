@@ -41,13 +41,13 @@ const NAMES = [
   ],
   BEST = "Hybrid GA with hill climbing", // the best method in the final test
   WEEKS = ["Good", "Typical", "Bad"];
-const FIRST = { day: DAYS.indexOf("2024-05-02"), pri: 0 }; // the run when the page opens
+const FIRST = { day: DAYS.indexOf("2024-05-02"), pri: 0 }; // the first run, when nothing is saved yet
 let S = { ...FIRST, method: "Plain GA", ev: 0, hr: 2, week: 1, area: null, made: FIRST },
   timer = 0,
   busy = 0,
   stepOn = 0;
 let forecast = await getForecast(FIRST.day),
-  timetables = null, // filled by the first GA run
+  timetables = null, // filled by showRun
   histories = {};
 const num = (x) => Math.round(x).toLocaleString("en-GB");
 const at = (first, e) => {
@@ -961,8 +961,28 @@ $("pris").onclick = (e) => {
   }
 };
 /* ---------- run the GA ---------- */
+// Show a saved run. Nothing is calculated again.
+async function showRun(id) {
+  const saved = await get(`/api/runs/${id}`),
+    weights = [saved.grid_safety, saved.essential_services, saved.fairness],
+    made = {
+      day: DAYS.indexOf(saved.day),
+      pri: PRI.findIndex(([, ...mix]) => String(mix) === String(weights)),
+    };
+  forecast = await getForecast(made.day);
+  timetables = {};
+  histories = {};
+  for (const [name, r] of Object.entries(saved.results)) {
+    const scores = [r.not_covered, r.essential_hours, r.unfairness];
+    timetables[name] = { plan: r.plan.map(split), scores, fitness: r.fitness };
+    histories[name] = r.history;
+  }
+  S = { ...S, ...made, made, method: "Plain GA", ev: 0, hr: 2 };
+  document.body.classList.remove("waiting");
+  state = ALL.map(() => "");
+  draw();
+}
 async function runGA() {
-  const made = { day: S.day, pri: S.pri };
   busy = 1;
   $("form").hidden = true;
   $("work").hidden = false;
@@ -972,39 +992,26 @@ async function runGA() {
   const found = Object.fromEntries(Object.keys(GAS).map((name) => [name, []]));
   drawCurves(found);
 
-  let answer;
+  let id;
   for await (const line of stream("/api/run", {
-    day: DAYS[made.day],
-    weights: PRI[made.pri].slice(1),
+    day: DAYS[S.day],
+    weights: PRI[S.pri].slice(1),
   })) {
-    if (line.timetables) answer = line;
+    if (line.id) id = line.id;
     else {
-      const history = found[line.ga];
-      history.push([history.length, line.best, line.average, line.tried]);
+      found[line.ga].push([line.tried, line.best, line.average]);
       $("gen").textContent = `Running: ${line.ga}`;
       drawCurves(found);
     }
   }
-  forecast = await getForecast(made.day);
-  timetables = Object.fromEntries(
-    NAMES.map((n) => {
-      const t = answer.timetables[n];
-      const scores = [t.not_covered, t.essential_hours, t.unfairness];
-      return [n, { plan: t.plan.map(split), scores, fitness: t.fitness }];
-    }),
-  );
-  histories = found;
-  S = { ...S, ...made, made, method: "Plain GA", ev: 0, hr: 2 };
+  await showRun(id);
 
   busy = 0;
   $("form").hidden = false;
   $("work").hidden = true;
   $("new").disabled = false;
   $("sweep").classList.remove("on");
-  document.body.classList.remove("waiting");
   pop(false);
-  state = ALL.map(() => "");
-  draw();
 }
 // Draw the best fitness so far, one curve per GA. All curves share the same scale.
 function drawCurves(found) {
@@ -1014,7 +1021,7 @@ function drawCurves(found) {
   $("curves").innerHTML = Object.entries(found)
     .map(([name, history]) => {
       const points = history.map(
-        ([, best, , tried]) =>
+        ([tried, best]) =>
           `${Math.min(tried / 5000, 1) * 330},${60 - (56 * (best - lo)) / (hi - lo)}`,
       );
       return `<p class="${history.length ? "" : "later"}"><span>${name}</span><span>${history.length ? `Best fitness ${history.at(-1)[1].toFixed(3)}` : "Waiting"}</span></p><svg viewBox="0 0 330 64" preserveAspectRatio="none"><path d="M0 63H330" stroke="var(--line)" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${points.join(" ")}"/></svg>`;
@@ -1271,5 +1278,9 @@ new ResizeObserver(() => {
   drawHistory();
 }).observe(document.body);
 view();
-pop(true);
-runGA();
+const [newest] = await get("/api/runs");
+if (newest) showRun(newest.id);
+else {
+  pop(true);
+  runGA();
+}
