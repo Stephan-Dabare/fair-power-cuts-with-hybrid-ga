@@ -92,6 +92,7 @@ Last updated: 2026-12-26
 | 15.1 | Rename rota to timetable | Done | Used the lectures' word "timetable" in the code, tests and docs. |
 | 15.2 | Start the API | Done | Added FastAPI and a first address that returns the 60 areas and the planning days. |
 | 15.3 | Add the forecast | Done | Added an address that returns the demand forecast and the good, typical and bad shortages. |
+| 15.4 | Run the GA from the API | Done | Added an address that runs all the methods for a day and weights, and returns the timetables, scores and fitness history. |
 | 16 | Modular diagram, report and viva preparation | To do | |
 
 ## Decisions
