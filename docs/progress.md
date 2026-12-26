@@ -100,6 +100,10 @@ Last updated: 2026-12-26
 | 15.10 | Change the methods | Done | Replaced the old hybrid GA with two new ones: one with hill climbing and one with tabu search. |
 | 15.11 | Tune and test the new methods | Done | Ran 120 tuning searches and 600 final searches. Hill climbing had the best SR (78%) and MBF (0.625). |
 | 15.12 | Update the page and docs | Done | Showed the four methods and the new results. |
+| 15.13 | Show the GA live | Done | Made the API send every generation, so the page draws a graph for each GA during a run. |
+| 15.14 | Improve the GA tab | Done | Made the labels clearer, and added the method and week pickers. |
+| 15.15 | Save the runs | Done | Saved every run in a SQLite database, so a refresh shows the newest run without running the GA again. |
+| 15.16 | Add the History button | Done | Listed the past runs on the page, so any of them can be opened again. |
 | 16 | Modular diagram, report and viva preparation | To do | |
 
 ## Decisions
