@@ -88,13 +88,14 @@ Last updated: 2026-12-26
 | 14.5 | Write down the results | Done | Recorded the SR, the MBF, the checks and the weaknesses. |
 | 14.6 | Simplify the code | Done | Removed repeated code and checks that did nothing. The results stayed the same. |
 | 14.7 | Rename the code folder | Done | Renamed `scripts` to `app`, ready for the API. |
-| 15 | API and simple interface | In progress | |
+| **15** | **API and simple interface** | **Done** | |
 | 15.1 | Rename rota to timetable | Done | Used the lectures' word "timetable" in the code, tests and docs. |
 | 15.2 | Start the API | Done | Added FastAPI and a first address that returns the 60 areas and the planning days. |
 | 15.3 | Add the forecast | Done | Added an address that returns the demand forecast and the good, typical and bad shortages. |
 | 15.4 | Run the GA from the API | Done | Added an address that runs all the methods for a day and weights, and returns the timetables, scores and fitness history. |
 | 15.5 | Add the Power Share page | Done | Put my page design in `frontend` and served it with FastAPI, still with saved data. |
 | 15.6 | Connect the page to the API | Done | Replaced the saved data with live answers from the API. Run GA now runs my real code. |
+| 15.7 | API tests and docs | Done | Added three API tests, a short API guide and a README. |
 | 16 | Modular diagram, report and viva preparation | To do | |
 
 ## Decisions
