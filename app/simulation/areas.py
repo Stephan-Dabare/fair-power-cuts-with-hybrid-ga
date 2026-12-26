@@ -9,11 +9,11 @@ TOTAL_SHARE = 0.70  # the other 30% of national demand is never cut
 SIZE_SPREAD = 0.4   # gives sizes from about 0.4% to 2.5% of national demand
 
 
-def make_areas(essential_areas=ESSENTIAL_AREAS, seed=0):
+def make_areas():
     """Give each area a share of national demand and an essential or ordinary label."""
-    random = np.random.default_rng(seed)
+    random = np.random.default_rng(0)
     size = random.lognormal(sigma=SIZE_SPREAD, size=AREAS)
-    essential = random.choice(AREAS, size=essential_areas, replace=False)
+    essential = random.choice(AREAS, size=ESSENTIAL_AREAS, replace=False)
 
     areas = pd.DataFrame({"share": TOTAL_SHARE * size / size.sum(), "essential": False},
                          index=pd.RangeIndex(1, AREAS + 1, name="area"))

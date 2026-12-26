@@ -74,14 +74,12 @@ def improve(plan, score, fitness, tries, swaps, random):
     return plan, score
 
 
-def run_ga(
-    fitness, good_plans, settings=Settings(), seed=0, plans=PLANS, new_plan=random_plan
-):
+def run_ga(fitness, good_plans, settings=Settings(), seed=0, plans=PLANS):
     """Return the best plan, and the best and average fitness of every generation."""
     random = np.random.default_rng(seed)
     size, tries = settings.population, settings.tries
     generations = round((plans - size) / (size - ELITES + tries))
-    population = good_plans + [new_plan(random) for _ in range(size - len(good_plans))]
+    population = good_plans + [random_plan(random) for _ in range(size - len(good_plans))]
     scores = [fitness(plan) for plan in population]
     history = [(max(scores), np.mean(scores))]
 

@@ -16,14 +16,14 @@ HOURS = len(EVENING_HOURS)
 ITEMS = AREAS + HOURS - 1  # numbers 1 to 60 are areas, 61 to 65 are dividers
 
 
-def random_plan(random, evenings=EVENINGS, items=ITEMS):
-    return np.array([random.permutation(items) + 1 for _ in range(evenings)])
+def random_plan(random):
+    return np.array([random.permutation(ITEMS) + 1 for _ in range(EVENINGS)])
 
 
-def split_into_hours(evening_list, areas=AREAS):
+def split_into_hours(evening_list):
     """Return 6 groups of areas, in the order they would be cut."""
-    groups = np.split(evening_list, np.flatnonzero(evening_list > areas))
-    return [group[group <= areas] for group in groups]
+    groups = np.split(evening_list, np.flatnonzero(evening_list > AREAS))
+    return [group[group <= AREAS] for group in groups]
 
 
 def apply_plan(plan, share, demand, shortage):
@@ -37,7 +37,7 @@ def apply_plan(plan, share, demand, shortage):
     uncovered = np.zeros(len(demand))
 
     for evening, evening_list in enumerate(plan):
-        for hour, group in enumerate(split_into_hours(evening_list, len(share))):
+        for hour, group in enumerate(split_into_hours(evening_list)):
             size = share[group - 1]
             already_cut = size.cumsum() - size
             now_needed = needed[:, evening, hour]

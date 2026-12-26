@@ -15,9 +15,3 @@ def test_areas_hold_70_percent_of_demand():
     areas = make_areas()
     assert areas["share"].sum() == pytest.approx(0.70)
     assert (areas["share"] > 0).all()
-
-
-def test_changing_the_essential_number_keeps_the_sizes():
-    six, nine = make_areas(essential_areas=6), make_areas()
-    assert six["essential"].sum() == 6
-    assert six["share"].equals(nine["share"])
