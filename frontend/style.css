@@ -1890,6 +1890,9 @@ sup {
   font-weight: 550;
   text-wrap: pretty;
 }
+#step .say2:only-child {
+  grid-column: 1 / -1;
+}
 #step .pic {
   display: grid;
   gap: 8px;
@@ -1904,23 +1907,6 @@ sup {
 .gr > span:first-child {
   font-size: 14px;
   color: var(--soft);
-}
-.dots {
-  display: grid;
-  grid-template-columns: repeat(10, 26px);
-  gap: 8px;
-}
-.dots i {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--fill);
-}
-.dots .hi {
-  background: var(--ink);
-}
-.dots .mid {
-  box-shadow: inset 0 0 0 2.5px var(--ink);
 }
 .formula {
   font-size: clamp(24px, 2.6vw, 32px);
@@ -2078,14 +2064,6 @@ button.row[aria-pressed="true"] {
   }
   #calc thead th {
     font-size: 13px;
-  }
-  .dots {
-    grid-template-columns: repeat(10, 22px);
-    gap: 7px;
-  }
-  .dots i {
-    width: 22px;
-    height: 22px;
   }
   #eve4,
   #eve3 {

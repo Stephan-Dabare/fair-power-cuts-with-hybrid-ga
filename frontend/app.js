@@ -655,9 +655,7 @@ const child = (() => {
   rest.forEach((x, i) => (out[(B + i) % 9] = x));
   return out;
 })();
-const swap = (l, a, b) => l.map((x, i) => (i === a ? l[b] : i === b ? l[a] : x)),
-  dots = (size, f) =>
-    `<div class="dots">${Array.from({ length: size }, (_, i) => `<i class="${f(i)}"></i>`).join("")}</div>`;
+const swap = (l, a, b) => l.map((x, i) => (i === a ? l[b] : i === b ? l[a] : x));
 // The settings of every GA in app/optimisation/hybrid.py. Crossover and mutation are in percent.
 const GAS = {
   "Plain GA": { size: 10, players: 5, crossover: 45, mutation: 91 },
@@ -682,7 +680,6 @@ const makeSteps = ({ size, players, crossover, mutation, search, how }, generati
   [
     "Initialisation",
     `Start with ${size} timetables: 1 from the greedy method and ${size - 1} random.`,
-    () => dots(size, (i) => (i < 1 ? "hi" : "")),
   ],
   [
     "Fitness evaluation",
@@ -701,10 +698,6 @@ const makeSteps = ({ size, players, crossover, mutation, search, how }, generati
   [
     "Parent selection",
     `A tournament picks ${players} timetables at random, and the best of them becomes a parent.`,
-    () =>
-      dots(size, (i) =>
-        i === 3 ? "hi" : [1, 8, 5, 6].slice(0, players - 1).includes(i) ? "mid" : "",
-      ),
   ],
   [
     "Crossover",
@@ -722,7 +715,6 @@ const makeSteps = ({ size, players, crossover, mutation, search, how }, generati
   [
     "Survivor selection",
     `The best 2 always stay (elitism), and ${size - 2} children replace the rest.`,
-    () => dots(size, (i) => (i < 2 ? "hi" : "mid")),
   ],
   [
     "Termination",
@@ -746,7 +738,8 @@ function drawSteps() {
     .join("");
   const [, say, pic] = steps[stepOn];
   $("step").innerHTML =
-    `<p class="say2">${say}</p><div class="pic" aria-hidden="true">${pic()}</div>`;
+    `<p class="say2">${say}</p>` +
+    (pic ? `<div class="pic" aria-hidden="true">${pic()}</div>` : "");
 }
 function drawGA() {
   if ($("v-ga").hidden || !timetables) return;
