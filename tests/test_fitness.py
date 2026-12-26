@@ -69,8 +69,8 @@ def test_a_mild_day_still_gets_a_score():
 
 
 def test_cost_cut_is_in_percent_of_the_greedy_method():
-    assert cost_cut(0.5) == pytest.approx(0)
-    assert cost_cut(1 / (1 + 0.75)) == pytest.approx(25)
+    assert cost_cut(0.5, greedy=0.5) == pytest.approx(0)
+    assert cost_cut(1 / (1 + 0.30), greedy=1 / (1 + 0.40)) == pytest.approx(25)
 
 
 def test_the_fitness_uses_the_given_weights():

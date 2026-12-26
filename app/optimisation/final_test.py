@@ -31,7 +31,7 @@ def run_day(day, seed):
 def summarise(results):
     """MBF and SR (%) by day. A success cuts the cost of the greedy method by at least 10%."""
     fitness = results[METHODS]
-    success = cost_cut(fitness) >= 10
+    success = fitness.apply(cost_cut, greedy=fitness["Greedy method"]) >= 10
     return fitness.groupby(results["day"]).mean(), 100 * success.groupby(results["day"]).mean()
 
 

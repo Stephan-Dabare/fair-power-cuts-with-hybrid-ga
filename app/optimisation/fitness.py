@@ -1,4 +1,4 @@
-"""Give every power-cut plan one score. Higher is better, and the greedy method scores 0.5."""
+"""Give every power-cut plan one score. Higher is better, and the greedy method is the baseline."""
 
 import numpy as np
 import pandas as pd
@@ -34,10 +34,9 @@ def make_fitness(greedy, areas, demand, shortage, weights=WEIGHTS):
     return fitness
 
 
-def cost_cut(fitness):
-    """How much lower the cost is than the cost of the greedy method (always 1), in percent."""
-    cost = 1 / fitness - 1
-    return 100 * (1 - cost)
+def cost_cut(fitness, greedy):
+    """How much lower the cost is than the cost of the greedy method, in percent."""
+    return 100 * (1 - (1 / fitness - 1) / (1 / greedy - 1))
 
 
 def compare(plans, areas, demand, shortage):
